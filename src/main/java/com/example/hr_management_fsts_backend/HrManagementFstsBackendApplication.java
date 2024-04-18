@@ -7,6 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class HrManagementFstsBackendApplication {
 
     public static void main(String[] args) {
+        System.out.println("hellp");
         SpringApplication.run(HrManagementFstsBackendApplication.class, args);
     }
 
