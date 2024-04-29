@@ -28,6 +28,7 @@ public class EmployeController {
     @GetMapping("/{id}")
     public ResponseEntity<Employe> getEmployeById(@PathVariable Long id) {
         Optional<Employe> employe = employeService.getEmployeById(id);
+
         return employe.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }

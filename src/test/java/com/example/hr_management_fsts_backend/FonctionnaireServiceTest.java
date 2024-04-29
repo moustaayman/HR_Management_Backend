@@ -81,4 +81,33 @@ public class FonctionnaireServiceTest {
         //verify(fonctionnaireRepository, times(1)).findById(id);
     }
 
+    @Test
+    void testSaveFonctionnaire() {
+        // Arrange
+        Fonctionnaire fonctionnaire = new Fonctionnaire();
+        fonctionnaire.setDoti(1L);
+        // Mock the behavior of fonctionnaireRepository.save() to return the saved fonctionnaire
+        Mockito.when(fonctionnaireRepository.save(fonctionnaire)).thenReturn(fonctionnaire);
+
+        // Act
+        Fonctionnaire result = fonctionnaireService.saveFonctionnaires(fonctionnaire);
+
+        // Assert
+        Assertions.assertEquals(fonctionnaire, result);
+        Mockito.verify(fonctionnaireRepository, Mockito.times(1)).save(fonctionnaire);
+    }
+
+
+
+    @Test
+    void testDeleteFonctionnaire() {
+        // Arrange
+        Long id = 1L;
+
+        // Act
+        fonctionnaireService.deleteFonctionnaires(id);
+
+        // Assert
+        Mockito.verify(fonctionnaireRepository, Mockito.times(1)).deleteById(id);
+    }
 }

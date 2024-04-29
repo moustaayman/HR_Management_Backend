@@ -41,7 +41,7 @@ public class HrManagementFstsBackendApplication {
             professeur.setPhoneNumber("1234567890");
             professeur.setDepartement(Departement.departementA);
             professeur.setSpecialite(Specialite.specialiteA);
-            professeurService.saveProfesseur(professeur);
+            //professeurService.saveProfesseur(professeur);
 
 
 
@@ -64,7 +64,7 @@ public class HrManagementFstsBackendApplication {
             fonctionnaire.setService(Service.serviceA);
             fonctionnaire.setFonction(Fonction.fonctionA);
 
-            fonctionnaireService.saveFonctionnaires(fonctionnaire);
+            //fonctionnaireService.saveFonctionnaires(fonctionnaire);
 
 
         };

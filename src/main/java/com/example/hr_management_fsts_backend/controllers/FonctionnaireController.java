@@ -17,11 +17,11 @@ import java.util.Optional;
 public class FonctionnaireController {
     private final FonctionnaireService fonctionnaireService;
 
-    @GetMapping
+    /*@GetMapping
     public ResponseEntity<List<Fonctionnaire>> getAllFonctionnaires() {
         List<Fonctionnaire> fonctionnaires = fonctionnaireService.getAllFonctionnaires();
         return ResponseEntity.ok(fonctionnaires);
-    }
+    }*/
 
     @GetMapping("/{id}")
     public ResponseEntity<Fonctionnaire> getFonctionnaireById(@PathVariable Long id) {
@@ -29,7 +29,7 @@ public class FonctionnaireController {
         return fonctionnaire.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping
+   /* @PostMapping
     public ResponseEntity<Fonctionnaire> saveFonctionnaire(@RequestBody Fonctionnaire fonctionnaire) {
         Fonctionnaire savedFonctionnaire = fonctionnaireService.saveFonctionnaires(fonctionnaire);
         return ResponseEntity.ok(savedFonctionnaire);
@@ -45,5 +45,5 @@ public class FonctionnaireController {
     public ResponseEntity<Void> deleteFonctionnaire(@PathVariable Long id) {
         fonctionnaireService.deleteFonctionnaires(id);
         return ResponseEntity.noContent().build();
-    }
+    }*/
 }

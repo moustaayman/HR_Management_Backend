@@ -28,10 +28,6 @@ public class FonctionnaireServiceImpl implements FonctionnaireService {
     public Fonctionnaire saveFonctionnaires(Fonctionnaire fonctionnaire){
         return fonctionnaireRepository.save(fonctionnaire);
     };
-    public Optional<Fonctionnaire> updateFonctionnaires(Long id, Fonctionnaire fonctionnaire){
-        Fonctionnaire fonctionnaire1 = fonctionnaireRepository.findById(id).orElseThrow();
-        return Optional.of(fonctionnaireRepository.save(fonctionnaire1));
-    };
     public void deleteFonctionnaires(Long id){
         fonctionnaireRepository.deleteById(id);
     };

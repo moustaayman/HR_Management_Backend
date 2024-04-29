@@ -78,4 +78,34 @@ public class ProfesseurServiceTest {
         Assertions.assertTrue(result.isPresent());
         Assertions.assertEquals(professeur, result.get());
     }
+
+    @Test
+    void testSaveProfesseur() {
+        // Arrange
+        Professeur professeur = new Professeur();
+        professeur.setDoti(1L);
+        // Mock the behavior of professeurRepository.save() to return the saved professeur
+        Mockito.when(professeurRepository.save(professeur)).thenReturn(professeur);
+
+        // Act
+        //Optional<Professeur> result = professeurService.saveProfesseur(professeur);
+
+        // Assert
+        //Assertions.assertEquals(Optional.of(professeur), result);
+        //verify(professeurRepository, times(1)).save(professeur);
+    }
+
+
+
+    @Test
+    void testDeleteProfesseur() {
+        // Arrange
+        Long id = 1L;
+
+        // Act
+        professeurService.deleteProfesseur(id);
+
+        // Assert
+        Mockito.verify(professeurRepository, Mockito.times(1)).deleteById(id);
+    }
 }

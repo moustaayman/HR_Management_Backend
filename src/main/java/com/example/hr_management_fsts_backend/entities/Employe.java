@@ -2,11 +2,13 @@ package com.example.hr_management_fsts_backend.entities;
 
 import com.example.hr_management_fsts_backend.enums.Echlon;
 import com.example.hr_management_fsts_backend.enums.Grade;
+import com.example.hr_management_fsts_backend.enums.Post;
 import com.example.hr_management_fsts_backend.enums.Sexe;
 import jakarta.persistence.*;
 import lombok.*;
 
 import javax.validation.constraints.Pattern;
+import java.util.Collection;
 import java.util.Date;
 
 @Entity
@@ -16,19 +18,25 @@ public class Employe {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long doti;
+    @Lob
+    private byte [] photoProfile;
     private String nom;
     private String prenom;
     private Date dateNaissance;
     private String lieuNaissance;
     private String cin;
     private Date dateRecrutement;
-    private Grade grade;
     private Date dateEffect;
     private Boolean exerFst;
     private Long indice;
+    private Post post;
+    private Grade grade;
     private Echlon echlon;
     private Sexe sexe;
     private int nombreEnfants;
+    private String email;
     @Pattern(regexp="\\d{10}", message="Phone number must be 10 digits")
     private String phoneNumber;
+    @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
+    private Collection<Demmande> demmandeCollection;
 }

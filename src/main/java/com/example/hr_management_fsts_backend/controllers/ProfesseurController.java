@@ -7,7 +7,9 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,15 +32,9 @@ public class ProfesseurController {
     }
 
     @PostMapping
-    public ResponseEntity<Professeur> saveProfesseur(@RequestBody Professeur professeur) {
-        Optional<Professeur> savedProfesseur = professeurService.saveProfesseur(professeur);
+    public ResponseEntity<Professeur> saveProfesseur(@RequestParam("image") MultipartFile photoPofile, Professeur professeur) throws IOException {
+        Optional<Professeur> savedProfesseur = professeurService.saveProfesseur(professeur, photoPofile);
         return savedProfesseur.map(ResponseEntity::ok).orElse(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build());
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<Professeur> updateProfesseur(@PathVariable Long id, @RequestBody Professeur professeur) {
-        Optional<Professeur> updatedProfesseur = professeurService.updateProfesseur(id, professeur);
-        return updatedProfesseur.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
