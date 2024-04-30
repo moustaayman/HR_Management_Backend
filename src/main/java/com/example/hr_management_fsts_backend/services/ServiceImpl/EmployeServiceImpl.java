@@ -30,7 +30,7 @@ public class EmployeServiceImpl implements EmployeService {
 
     @Override
     public Employe updateEmail(Long doti, String newEmail) {
-
+        return null;
     }
 
     @Override
