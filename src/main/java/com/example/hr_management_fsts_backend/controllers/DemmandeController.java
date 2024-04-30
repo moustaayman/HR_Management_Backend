@@ -1,10 +1,19 @@
 package com.example.hr_management_fsts_backend.controllers;
 
+import com.example.hr_management_fsts_backend.entities.Demmande;
+import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
+import com.example.hr_management_fsts_backend.enums.EtatCivil;
+import com.example.hr_management_fsts_backend.enums.TypeDemmande;
 import com.example.hr_management_fsts_backend.services.DemmandeService;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/demmandes")
@@ -13,5 +22,67 @@ public class DemmandeController {
 
     private DemmandeService demmandeService;
 
+    @GetMapping("/list")
+    public ResponseEntity<List<Demmande>> listDemmande() {
+        List<Demmande> demmandeList = demmandeService.listDemmande();
+        return new ResponseEntity<>(demmandeList, HttpStatus.OK);
+    }
+
+    @GetMapping("/list/{doti}")
+    public ResponseEntity<List<Demmande>> listDemmandeByDoti(@PathVariable Long doti) {
+        List<Demmande> demmandeList = demmandeService.listDemmande(doti);
+        return new ResponseEntity<>(demmandeList, HttpStatus.OK);
+    }
+
+    @PostMapping("/updateProfesseur/{doti}")
+    public ResponseEntity<Demmande> demmandeUpdateProfesseur(@PathVariable Long doti,
+                                                             @RequestParam("pieceJointe") MultipartFile pieceJointe,
+                                                             @RequestParam("typeDemmande") TypeDemmande typeDemmande) throws IOException {
+        Demmande updatedDemmande = demmandeService.demmandeUpdateProfesseur(doti, pieceJointe, typeDemmande);
+        return new ResponseEntity<>(updatedDemmande, HttpStatus.OK);
+    }
+
+    @PostMapping("/rappelerProfUpdateGradePost/{doti}")
+    public ResponseEntity<Void> rappelerProfUpdateGradePost(@PathVariable Long doti,
+                                                            @RequestParam("typeDemmande") TypeDemmande typeDemmande) {
+        demmandeService.rappelerProfUpdateGradePost(doti, typeDemmande);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @PostMapping("/updatePostProfesseur/{idProfesseur}")
+    public ResponseEntity<HistoriquePassage> updatePostProfesseur(@PathVariable Long idProfesseur) {
+        HistoriquePassage historiquePassage = demmandeService.updatePostProfesseur(idProfesseur);
+        return new ResponseEntity<>(historiquePassage, HttpStatus.OK);
+    }
+
+    @PostMapping("/updateGradeProfesseur/{idProfesseur}")
+    public ResponseEntity<HistoriquePassage> updateGradeProfesseur(@PathVariable Long idProfesseur) {
+        HistoriquePassage historiquePassage = demmandeService.updateGradeProfesseur(idProfesseur);
+        return new ResponseEntity<>(historiquePassage, HttpStatus.OK);
+    }
+
+    @PostMapping("/updateEchlonProfesseur/{doti}")
+    public ResponseEntity<HistoriquePassage> updateEchlonProfesseur(@PathVariable Long doti) {
+        HistoriquePassage historiquePassage = demmandeService.updateEchlonProfesseur(doti);
+        return new ResponseEntity<>(historiquePassage, HttpStatus.OK);
+    }
+
+    @PostMapping("/accepterDemmandeUpdateProfesseur/{idDemmande}")
+    public ResponseEntity<Demmande> accepterDemmandeUpdateProfesseur(@PathVariable Long idDemmande,
+                                                                     @RequestParam("typeDemmande") TypeDemmande typeDemmande,
+                                                                     @RequestParam("justification") String justification,
+                                                                     @RequestParam("etatCivil") Optional<EtatCivil> etatCivil,
+                                                                     @RequestParam("nmbreEnfs") Optional<Integer> nmbreEnfs) {
+        Demmande demmande = demmandeService.accepterDemmandeUpdateProfesseur(idDemmande, typeDemmande, justification, etatCivil, nmbreEnfs);
+        return new ResponseEntity<>(demmande, HttpStatus.OK);
+    }
+
+    @PostMapping("/refuseDemmandeUpdateProfesseur/{idDemmande}")
+    public ResponseEntity<Demmande> refuseDemmandeUpdateProfesseur(@PathVariable Long idDemmande,
+                                                                   @RequestParam("typeDemmande") TypeDemmande typeDemmande,
+                                                                   @RequestParam("justification") String justification) {
+        Demmande demmande = demmandeService.refuseDemmandeUpdateProfesseur(idDemmande, typeDemmande, justification);
+        return new ResponseEntity<>(demmande, HttpStatus.OK);
+    }
 
 }

@@ -32,4 +32,16 @@ public class EmployeController {
         return employe.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
+
+    //@PutMapping("/updateEmail/{doti}")
+    public ResponseEntity<Employe> updateEmail(@PathVariable Long doti, @RequestParam String newEmail) {
+        Employe updatedEmploye = employeService.updateEmail(doti, newEmail);
+        return new ResponseEntity<>(updatedEmploye, HttpStatus.OK);
+    }
+
+    @PutMapping("/updatePhoneNumber/{doti}")
+    public ResponseEntity<Employe> updatePhoneNumber(@PathVariable Long doti, @RequestParam String newPhoneNumber) {
+        Employe updatedEmploye = employeService.updatePhoneNumber(doti, newPhoneNumber);
+        return new ResponseEntity<>(updatedEmploye, HttpStatus.OK);
+    }
 }
