@@ -29,8 +29,11 @@ public class Employe {
     private Boolean exerFst;
     private Long indice;
     private Post post;
+    private Date dateEffectPost;
     private Grade grade;
+    private Date dateEffectGrade;
     private Echlon echlon;
+    private Date dateEffectEchlon;
     private Sexe sexe;
     private int nombreEnfants;
     private String email;

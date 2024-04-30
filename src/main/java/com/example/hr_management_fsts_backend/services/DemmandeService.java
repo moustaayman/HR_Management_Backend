@@ -17,10 +17,12 @@ public interface DemmandeService {
     public List<Demmande> listDemmande();
     public List<Demmande> getAllDemmandes();
     public Demmande demmandeUpdateGradePostProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande) throws IOException;
-    public HistoriquePassage updateEchlonProfesseur(Long doti);
-
     public void rappelerProfUpdateGradePost(Long doti, TypeDemmande typeDemmande);
-    public Employe accepterDemmandeUpdatePost(Long idDemmande);
+    public HistoriquePassage updatePostProfesseur(Long idProfesseur);
+    public HistoriquePassage updateGradeProfesseur(Long idProfesseur);
+    public HistoriquePassage updateEchlonProfesseur(Long doti);
+    public Demmande accepterDemmandeUpdatePostGrade(Long idDemmande, TypeDemmande typeDemmande, String justification);
+    public Demmande refuseDemmandeUpdatePostGrade(Long idDemmande, TypeDemmande typeDemmande, String justification);
 
-    public Employe accepterDemmandeUpdateGrade(Long idDemmande);
+
 }

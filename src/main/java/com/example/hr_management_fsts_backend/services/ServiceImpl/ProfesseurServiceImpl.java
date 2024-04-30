@@ -43,6 +43,9 @@ public class ProfesseurServiceImpl implements ProfesseurService {
     @Override
     public Optional<Professeur> saveProfesseur(Professeur professeur, MultipartFile photoPofile) throws IOException{
         professeur.setPhotoProfile(ImageUtils.compressImage(photoPofile.getBytes()));
+        professeur.setDateEffectEchlon(professeur.getDateRecrutement());
+        professeur.setDateEffectGrade(professeur.getDateRecrutement());
+        professeur.setDateEffectPost(professeur.getDateRecrutement());
         Professeur professeur1 = professeurRepository.save(professeur);
         return Optional.of(professeur1);
     }

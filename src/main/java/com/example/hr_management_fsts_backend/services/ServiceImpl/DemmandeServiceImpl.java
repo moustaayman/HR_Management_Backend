@@ -54,82 +54,6 @@ public class DemmandeServiceImpl implements DemmandeService {
 
         return demmandeRepository.save(demmande);
     }
-
-    @Override
-    public HistoriquePassage updateEchlonProfesseur(Long doti) {
-        Optional<Professeur> professeur = professeurRepository.findById(doti);
-
-        if(professeur.isEmpty())
-            return null;
-
-        Professeur professeur1 = professeur.get();
-        // sortir si on est dans le gradeA/B/D et en plus on est echlonD
-        // j'ai pas ajouter gradeC car la ou il a le difference
-        if((professeur1.getGrade() == Grade.gradeA || professeur1.getGrade() == Grade.gradeB || professeur1.getGrade() == Grade.gradeD) && professeur1.getEchlon() == Echlon.echlonD)
-            return null;
-        if(professeur1.getGrade() == Grade.gradeC && professeur1.getEchlon() == Echlon.echlonF)
-            return null;
-
-        Date dateActuelle = new Date();
-        System.out.println(dateActuelle);
-        Date dateRecrutement = professeur1.getDateRecrutement();
-        long differenceEnMillis = dateActuelle.getTime() - dateRecrutement.getTime();
-        long differenceEnJours = differenceEnMillis / (1000 * 60 * 60 * 24);
-
-        HistoriquePassage historiquePassage = HistoriquePassage.builder()
-                .ancienPost(professeur1.getPost())
-                .nouveauPost(professeur1.getPost())
-                .ancienGrade(professeur1.getGrade())
-                .nouveauGrade(professeur1.getGrade())
-                .ancienEchlon(professeur1.getEchlon())
-                .build();
-
-            switch (professeur1.getEchlon()) {
-                case echlonA -> {
-                    if (differenceEnJours == 730) { // 730 days = 2years;
-                        professeur1.setEchlon(Echlon.echlonB);
-                        historiquePassage.setNouveauEchlon(Echlon.echlonB);
-                        professeurRepository.save(professeur1);
-                        historiquePassageRepository.save(historiquePassage);
-                    }
-                }
-                case echlonB -> {
-                    if (differenceEnJours == 1460) { // 1460 days = 4years;
-                        professeur1.setEchlon(Echlon.echlonC);
-                        historiquePassage.setNouveauEchlon(Echlon.echlonC);
-                        professeurRepository.save(professeur1);
-                        historiquePassageRepository.save(historiquePassage);
-                    }
-                }
-                case echlonC -> {
-                    if (differenceEnJours == 2190) { // 6 years
-                        professeur1.setEchlon(Echlon.echlonD);
-                        historiquePassage.setNouveauEchlon(Echlon.echlonD);
-                        professeurRepository.save(professeur1);
-                        historiquePassageRepository.save(historiquePassage);
-                    }
-                }
-                case echlonD -> {
-                    if (differenceEnJours == 2920) {
-                        professeur1.setEchlon(Echlon.echlonE);
-                        historiquePassage.setNouveauEchlon(Echlon.echlonE);
-                        professeurRepository.save(professeur1);
-                        historiquePassageRepository.save(historiquePassage);
-                    }
-                }
-                case echlonE -> {
-                    if (differenceEnJours == 2920) {
-                        professeur1.setEchlon(Echlon.echlonF);
-                        historiquePassage.setNouveauEchlon(Echlon.echlonF);
-                        professeurRepository.save(professeur1);
-                        historiquePassageRepository.save(historiquePassage);
-                    }
-                }
-            }
-
-        return historiquePassage;
-    }
-
     @Override
     public void rappelerProfUpdateGradePost(Long doti, TypeDemmande typeDemmande) {
         Optional<Professeur> professeur = professeurRepository.findById(doti);
@@ -149,23 +73,205 @@ public class DemmandeServiceImpl implements DemmandeService {
 
         mailSender.send(simpleMailMessage);
     }
+    @Override
+    public HistoriquePassage updateEchlonProfesseur(Long doti) {
+        Optional<Professeur> professeur = professeurRepository.findById(doti);
+
+        if(professeur.isEmpty())
+            return null;
+
+        Professeur professeur1 = professeur.get();
+        // sortir si on est dans le gradeA/B/D et en plus on est echlonD
+        // j'ai pas ajouter gradeC car la ou il a le difference
+        if((professeur1.getGrade() == Grade.gradeA || professeur1.getGrade() == Grade.gradeB || professeur1.getGrade() == Grade.gradeD) && professeur1.getEchlon() == Echlon.echlonD)
+            return null;
+        if(professeur1.getGrade() == Grade.gradeC && professeur1.getEchlon() == Echlon.echlonF)
+            return null;
+
+        Date dateActuelle = new Date();
+        Date dateRecrutement = professeur1.getDateEffectEchlon();
+        long differenceEnMillis = dateActuelle.getTime() - dateRecrutement.getTime();
+        long differenceEnJours = differenceEnMillis / (1000 * 60 * 60 * 24);
+
+        HistoriquePassage historiquePassage = HistoriquePassage.builder()
+                .ancienPost(professeur1.getPost())
+                .nouveauPost(professeur1.getPost())
+                .ancienGrade(professeur1.getGrade())
+                .nouveauGrade(professeur1.getGrade())
+                .ancienEchlon(professeur1.getEchlon())
+                .dateEffect(dateActuelle)
+                .build();
+
+        professeur1.setDateEffectEchlon(dateActuelle);
+            switch (professeur1.getEchlon()) {
+                case echlonA -> {
+                    if (differenceEnJours == 730) { // 730 days = 2years;
+                        professeur1.setEchlon(Echlon.echlonB);
+                        historiquePassage.setNouveauEchlon(Echlon.echlonB);
+                    }
+                }
+                case echlonB -> {
+                    if (differenceEnJours == 1460) { // 1460 days = 4years;
+                        professeur1.setEchlon(Echlon.echlonC);
+                        historiquePassage.setNouveauEchlon(Echlon.echlonC);
+                    }
+                }
+                case echlonC -> {
+                    if (differenceEnJours == 2190) { // 6 years
+                        professeur1.setEchlon(Echlon.echlonD);
+                        historiquePassage.setNouveauEchlon(Echlon.echlonD);
+                    }
+                }
+                case echlonD -> {
+                    if (differenceEnJours == 2920) {
+                        professeur1.setEchlon(Echlon.echlonE);
+                        historiquePassage.setNouveauEchlon(Echlon.echlonE);
+                    }
+                }
+                case echlonE -> {
+                    if (differenceEnJours == 2920) {
+                        professeur1.setEchlon(Echlon.echlonF);
+                        historiquePassage.setNouveauEchlon(Echlon.echlonF);
+                    }
+                }
+            }
+
+        professeurRepository.save(professeur1);
+        historiquePassageRepository.save(historiquePassage);
+        return historiquePassage;
+    }
 
     @Override
-    public Employe accepterDemmandeUpdatePost(Long idDemmande) {
-        return null;
+    public HistoriquePassage updateGradeProfesseur(Long idProfesseur){
+
+        Optional<Professeur> professeur = professeurRepository.findById(idProfesseur);
+        if(professeur.isEmpty())
+            return null;
+
+        Professeur professeur1 = professeur.get();
+
+        if((professeur1.getPost() == Post.PH || professeur1.getPost() == Post.PES) && professeur1.getGrade() == Grade.gradeC )
+            return null;
+
+        if(professeur1.getPost() == Post.PA && professeur1.getGrade() == Grade.gradeD)
+            return null;
+
+        Date dateActuelle = new Date();
+        Date dateRecrutement = professeur1.getDateEffectGrade();
+        long differenceEnMillis = dateActuelle.getTime() - dateRecrutement.getTime();
+        long differenceEnJours = differenceEnMillis / (1000 * 60 * 60 * 24);
+
+        if(differenceEnJours < 2190) // less than 6 years
+            return null;
+
+        HistoriquePassage historiquePassage = HistoriquePassage.builder()
+                .ancienEchlon(professeur1.getEchlon())
+                .nouveauEchlon(professeur1.getEchlon())
+                .ancienPost(professeur1.getPost())
+                .nouveauPost(professeur1.getPost())
+                .ancienGrade(professeur1.getGrade())
+                .dateEffect(dateActuelle).build();
+
+        professeur1.setDateEffectGrade(dateActuelle);
+
+        switch (professeur1.getGrade()){
+            case gradeA -> {
+                professeur1.setGrade(Grade.gradeB);
+                historiquePassage.setNouveauGrade(Grade.gradeB);
+            }
+            case gradeB -> {
+                professeur1.setGrade(Grade.gradeC);
+                historiquePassage.setNouveauGrade(Grade.gradeC);
+            }
+            case gradeC -> {
+                professeur1.setGrade(Grade.gradeD);
+                historiquePassage.setNouveauGrade(Grade.gradeD);
+            }
+        }
+        professeurRepository.save(professeur1);
+        historiquePassageRepository.save(historiquePassage);
+
+        return historiquePassage;
+    }
+    @Override
+    public HistoriquePassage updatePostProfesseur(Long idProfesseur){
+
+        Optional<Professeur> professeur = professeurRepository.findById(idProfesseur);
+        if(professeur.isEmpty())
+            return null;
+
+        Professeur professeur1 = professeur.get();
+
+        if(professeur1.getPost() == Post.PES)
+            return null;
+
+        Date dateActuelle = new Date();
+        Date dateRecrutement = professeur1.getDateEffectPost();
+        long differenceEnMillis = dateActuelle.getTime() - dateRecrutement.getTime();
+        long differenceEnJours = differenceEnMillis / (1000 * 60 * 60 * 24);
+
+        if(differenceEnJours < 2190) // less than 6 years
+            return null;
+
+        HistoriquePassage historiquePassage = HistoriquePassage.builder()
+                .ancienEchlon(professeur1.getEchlon())
+                .nouveauEchlon(professeur1.getEchlon())
+                .ancienPost(professeur1.getPost())
+                .nouveauPost(professeur1.getPost())
+                .ancienGrade(professeur1.getGrade())
+                .dateEffect(dateActuelle).build();
+
+        professeur1.setDateEffectPost(dateActuelle);
+
+        switch (professeur1.getPost()){
+            case PA -> {
+                professeur1.setPost(Post.PH);
+                historiquePassage.setNouveauPost(Post.PH);
+            }
+            case PH -> {
+                professeur1.setPost(Post.PES);
+                historiquePassage.setNouveauPost(Post.PES);
+            }
+        }
+
+        professeurRepository.save(professeur1);
+        historiquePassageRepository.save(historiquePassage);
+
+        return  historiquePassage;
     }
 
     @Override
-    public Employe accepterDemmandeUpdateGrade(Long idDemmande) {
-        return null;
+    public Demmande accepterDemmandeUpdatePostGrade(Long idDemmande, TypeDemmande typeDemmande, String justification) {
+        Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
+        if(demmandeOptional.isEmpty())
+            return null;
+        Demmande demmande = demmandeOptional.get();
+        demmande.setStatus(Status.ACCEPTE);
+        demmande.setDateReponse(new Date());
+        demmande.setJustification(justification);
+
+        if(demmande.getTypeDemmande() == TypeDemmande.updateGrade)
+            this.updatePostProfesseur(demmande.getEmploye().getDoti());
+        else if(demmande.getTypeDemmande() == TypeDemmande.updatePost)
+            this.updateGradeProfesseur(demmande.getEmploye().getDoti());
+
+        demmandeRepository.save(demmande);
+
+        return demmande;
     }
 
-    public Boolean updateGrade(Long idProfesseur){
+    @Override
+    public Demmande refuseDemmandeUpdatePostGrade(Long idDemmande, TypeDemmande typeDemmande, String justification){
+        Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
+        if(demmandeOptional.isEmpty())
+            return null;
 
+        Demmande demmande = demmandeOptional.get();
+        demmande.setStatus(Status.REFUSE);
+        demmande.setDateReponse(new Date());
+        demmande.setJustification(justification);
+        demmandeRepository.save(demmande);
 
-        return false;
-    }
-    public Boolean updatePost(Long idProfesseur){
-        return false;
+        return demmande;
     }
 }
