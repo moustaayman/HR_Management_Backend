@@ -32,7 +32,6 @@ public class HrManagementFstsBackendApplication {
             professeur.setCin("ABC123456"); // Example CIN
             professeur.setDateRecrutement(new Date()); // Example recruitment date
             professeur.setGrade(Grade.gradeA); // Example grade
-            professeur.setDateEffect(new Date()); // Example effective date
             professeur.setExerFst(true); // Example employment status
             professeur.setIndice(1000L); // Example index
             professeur.setEchlon(Echlon.echlonA); // Example echlon
@@ -54,7 +53,6 @@ public class HrManagementFstsBackendApplication {
             fonctionnaire.setCin("XYZ987654"); // Example CIN
             fonctionnaire.setDateRecrutement(new Date()); // Example recruitment date
             fonctionnaire.setGrade(Grade.gradeB); // Example grade
-            fonctionnaire.setDateEffect(new Date()); // Example effective date
             fonctionnaire.setExerFst(true); // Example employment status
             fonctionnaire.setIndice(2000L); // Example index
             fonctionnaire.setEchlon(Echlon.echlonB); // Example echlon

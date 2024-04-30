@@ -26,7 +26,6 @@ public class Employe {
     private String lieuNaissance;
     private String cin;
     private Date dateRecrutement;
-    private Date dateEffect;
     private Boolean exerFst;
     private Long indice;
     private Post post;
@@ -39,4 +38,6 @@ public class Employe {
     private String phoneNumber;
     @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
     private Collection<Demmande> demmandeCollection;
+    @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
+    private Collection<HistoriquePassage> historiquePassageCollection;
 }

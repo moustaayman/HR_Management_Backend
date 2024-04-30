@@ -1,6 +1,7 @@
 package com.example.hr_management_fsts_backend.entities;
 
 import com.example.hr_management_fsts_backend.enums.Status;
+import com.example.hr_management_fsts_backend.enums.TypeDemmande;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,11 +14,12 @@ public class Demmande {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
-    //@Lob
-    //private List<byte []> piecesJointes;
+    @Lob
+    private byte [] pieceJointe;
     private Status status;
-    private Date dateConfirmation;
+    private Date dateDemmande;
     private Date DateReponse;
+    private TypeDemmande typeDemmande;
     private String justification;
     @ManyToOne
     private Employe employe;

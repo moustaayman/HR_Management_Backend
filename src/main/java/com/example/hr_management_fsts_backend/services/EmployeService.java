@@ -10,7 +10,6 @@ import java.util.Optional;
 public interface EmployeService {
     public List<Employe> getAllEmployes();
     Optional<Employe> getEmployeById(Long id);
-
     public void updateNmbreEnfs(int nmbreEnfs);
     public void updateEmail(String newEmail);
     public void updatePhoneNumber(String newPhoneNumber);
