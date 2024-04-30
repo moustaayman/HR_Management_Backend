@@ -1,7 +1,6 @@
 package com.example.hr_management_fsts_backend.services.ServiceImpl;
 
 import com.example.hr_management_fsts_backend.entities.Demmande;
-import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.enums.*;
@@ -9,18 +8,17 @@ import com.example.hr_management_fsts_backend.repositories.DemmandeRepository;
 import com.example.hr_management_fsts_backend.repositories.HistoriquePassageRepository;
 import com.example.hr_management_fsts_backend.repositories.ProfesseurRepository;
 import com.example.hr_management_fsts_backend.services.DemmandeService;
-import com.example.hr_management_fsts_backend.services.ProfesseurService;
 import com.example.hr_management_fsts_backend.utils.ImageUtils;
 import lombok.AllArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -31,16 +29,36 @@ public class DemmandeServiceImpl implements DemmandeService {
     private JavaMailSender mailSender;
     @Override
     public List<Demmande> listDemmande() {
-        return demmandeRepository.findAll();
+        List<Demmande> demmandeList = demmandeRepository.findAll();
+        demmandeList = demmandeList.stream()
+                .map(demmande -> {
+                    demmande.setPieceJointe(ImageUtils.decompressImage(demmande.getPieceJointe()));
+                    return demmande;
+                })
+                .collect(Collectors.toList());
+        return demmandeList;
+    }
+
+
+    @Override
+    public List<Demmande> listDemmande(Long doti) {
+        Optional<Professeur> professeurOptional = professeurRepository.findById(doti);
+        if(professeurOptional.isEmpty())
+            return null;
+
+        Professeur professeur = professeurOptional.get();
+        List<Demmande> demmandeList = professeur.getDemmandeCollection();
+        demmandeList = demmandeList.stream()
+                .map(demmande -> {
+                    demmande.setPieceJointe(ImageUtils.decompressImage(demmande.getPieceJointe()));
+                    return demmande;
+                })
+                .collect(Collectors.toList());
+        return demmandeList;
     }
 
     @Override
-    public List<Demmande> getAllDemmandes() {
-        return demmandeRepository.findAll();
-    }
-
-    @Override
-    public Demmande demmandeUpdateGradePostProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande) throws IOException {
+    public Demmande demmandeUpdateProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande) throws IOException {
         Optional<Professeur> professeur = professeurRepository.findById(doti);
         if(professeur.isEmpty())
             return null;
@@ -241,7 +259,7 @@ public class DemmandeServiceImpl implements DemmandeService {
     }
 
     @Override
-    public Demmande accepterDemmandeUpdatePostGrade(Long idDemmande, TypeDemmande typeDemmande, String justification) {
+    public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande, TypeDemmande typeDemmande, String justification, Optional<EtatCivil> etatCivil, Optional<Integer> nmbreEnfs) {
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
         if(demmandeOptional.isEmpty())
             return null;
@@ -254,6 +272,19 @@ public class DemmandeServiceImpl implements DemmandeService {
             this.updatePostProfesseur(demmande.getEmploye().getDoti());
         else if(demmande.getTypeDemmande() == TypeDemmande.updatePost)
             this.updateGradeProfesseur(demmande.getEmploye().getDoti());
+        else{
+            Optional<Professeur> professeurOptional = professeurRepository.findById(demmande.getEmploye().getDoti());
+            if(professeurOptional.isEmpty())
+                return null;
+
+            Professeur professeur = professeurOptional.get();
+            if(demmande.getTypeDemmande() == TypeDemmande.NmbreEnfs && nmbreEnfs.isPresent()){
+                professeur.setNombreEnfants(nmbreEnfs.get());
+            } else if (demmande.getTypeDemmande() == TypeDemmande.EtatCivil && etatCivil.isPresent()) {
+                professeur.setEtatCivil(etatCivil.get());
+            }
+            professeurRepository.save(professeur);
+        }
 
         demmandeRepository.save(demmande);
 
@@ -261,7 +292,7 @@ public class DemmandeServiceImpl implements DemmandeService {
     }
 
     @Override
-    public Demmande refuseDemmandeUpdatePostGrade(Long idDemmande, TypeDemmande typeDemmande, String justification){
+    public Demmande refuseDemmandeUpdateProfesseur(Long idDemmande, TypeDemmande typeDemmande, String justification){
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
         if(demmandeOptional.isEmpty())
             return null;

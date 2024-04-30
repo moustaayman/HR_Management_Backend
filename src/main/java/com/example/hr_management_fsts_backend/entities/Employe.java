@@ -1,15 +1,13 @@
 package com.example.hr_management_fsts_backend.entities;
 
-import com.example.hr_management_fsts_backend.enums.Echlon;
-import com.example.hr_management_fsts_backend.enums.Grade;
-import com.example.hr_management_fsts_backend.enums.Post;
-import com.example.hr_management_fsts_backend.enums.Sexe;
+import com.example.hr_management_fsts_backend.enums.*;
 import jakarta.persistence.*;
 import lombok.*;
 
 import javax.validation.constraints.Pattern;
 import java.util.Collection;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
@@ -30,6 +28,7 @@ public class Employe {
     private Long indice;
     private Post post;
     private Date dateEffectPost;
+    private EtatCivil etatCivil;
     private Grade grade;
     private Date dateEffectGrade;
     private Echlon echlon;
@@ -40,7 +39,7 @@ public class Employe {
     @Pattern(regexp="\\d{10}", message="Phone number must be 10 digits")
     private String phoneNumber;
     @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
-    private Collection<Demmande> demmandeCollection;
+    private List<Demmande> demmandeCollection;
     @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
-    private Collection<HistoriquePassage> historiquePassageCollection;
+    private List<HistoriquePassage> historiquePassageCollection;
 }

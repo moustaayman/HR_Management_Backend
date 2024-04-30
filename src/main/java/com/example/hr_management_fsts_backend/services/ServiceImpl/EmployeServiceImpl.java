@@ -7,6 +7,8 @@ import com.example.hr_management_fsts_backend.repositories.EmployeRepository;
 import com.example.hr_management_fsts_backend.services.EmployeService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -27,27 +29,21 @@ public class EmployeServiceImpl implements EmployeService {
     }
 
     @Override
-    public void updateNmbreEnfs(int nmbreEnfs) {
+    public Employe updateEmail(Long doti, String newEmail) {
 
     }
 
     @Override
-    public void updateEmail(String newEmail) {
+    public Employe updatePhoneNumber(Long doti, String newPhoneNumber) {
+        Optional<Employe> employeOptional = employeRepository.findById(doti);
+        if(employeOptional.isEmpty())
+            return null;
 
+        Employe employe = employeOptional.get();
+        employe.setPhoneNumber(newPhoneNumber);
+        employeRepository.save(employe);
+        return employe;
     }
 
-    @Override
-    public void updatePhoneNumber(String newPhoneNumber) {
 
-    }
-
-    @Override
-    public void demandeUpdateEtatCivil(EtatCivil etatCivil) {
-
-    }
-
-    @Override
-    public List<Demmande> listDemmande(Long Doti) {
-        return null;
-    }
 }

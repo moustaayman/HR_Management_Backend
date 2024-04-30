@@ -22,6 +22,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -31,7 +32,13 @@ public class ProfesseurServiceImpl implements ProfesseurService {
 
     @Override
     public List<Professeur> getAllProfesseurs() {
-        return professeurRepository.findAll();
+        List<Professeur> professeurList = professeurRepository.findAll();
+        professeurList = professeurList.stream().map(professeur -> {
+            professeur.setPhotoProfile(ImageUtils.decompressImage(professeur.getPhotoProfile()));
+            return professeur;
+        }).collect(Collectors.toList());
+
+        return professeurList;
     }
 
     public Optional<Professeur> getProfesseurById(Long id) {
