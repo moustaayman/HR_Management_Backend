@@ -34,7 +34,7 @@ jobs:
       with: 
         context: .
         dockerfile: Dockerfile
-        push: false
+        push: true
         tags: ${{ secrets.DOCKER_HUB_USERNAME }}/hr_management_fsts:latest
     - name: Login to Docker hub
       uses: docker/login-action@v1
