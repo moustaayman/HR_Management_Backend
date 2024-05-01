@@ -45,6 +45,7 @@ public class ProfesseurServiceTest {
         professeur.setIndice(1000L); // Example index
         professeur.setEchlon(Echlon.echlonA); // Example echlon
         professeur.setSexe(Sexe.Homme); // Example gender
+        professeur.setEtatCivil(EtatCivil.Celibataire);
         professeur.setNombreEnfants(2); // Example number of children
         professeur.setPhoneNumber("1234567890");
         professeur.setDepartement(Departement.departementA);
