@@ -22,7 +22,7 @@ public class DemmandeController {
 
     private DemmandeService demmandeService;
 
-    @GetMapping("/list")
+    @GetMapping("/listDemmande")
     public ResponseEntity<List<Demmande>> listDemmande() {
         List<Demmande> demmandeList = demmandeService.listDemmande();
         return new ResponseEntity<>(demmandeList, HttpStatus.OK);
