@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.example.hr_management_fsts_backend.enums.Echlon.echlonB;
+
 @Service
 @AllArgsConstructor
 public class DemmandeServiceImpl implements DemmandeService {
@@ -110,6 +112,8 @@ public class DemmandeServiceImpl implements DemmandeService {
         Date dateRecrutement = professeur1.getDateEffectEchlon();
         long differenceEnMillis = dateActuelle.getTime() - dateRecrutement.getTime();
         long differenceEnJours = differenceEnMillis / (1000 * 60 * 60 * 24);
+        if(differenceEnJours < 730)
+            return null; // il n'a pas encore completer 2 ans
 
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
                 .ancienPost(professeur1.getPost())
@@ -123,34 +127,24 @@ public class DemmandeServiceImpl implements DemmandeService {
         professeur1.setDateEffectEchlon(dateActuelle);
             switch (professeur1.getEchlon()) {
                 case echlonA -> {
-                    if (differenceEnJours == 730) { // 730 days = 2years;
-                        professeur1.setEchlon(Echlon.echlonB);
-                        historiquePassage.setNouveauEchlon(Echlon.echlonB);
-                    }
+                        professeur1.setEchlon(echlonB);
+                        historiquePassage.setNouveauEchlon(echlonB);
                 }
                 case echlonB -> {
-                    if (differenceEnJours == 1460) { // 1460 days = 4years;
                         professeur1.setEchlon(Echlon.echlonC);
                         historiquePassage.setNouveauEchlon(Echlon.echlonC);
-                    }
                 }
                 case echlonC -> {
-                    if (differenceEnJours == 2190) { // 6 years
                         professeur1.setEchlon(Echlon.echlonD);
                         historiquePassage.setNouveauEchlon(Echlon.echlonD);
-                    }
                 }
                 case echlonD -> {
-                    if (differenceEnJours == 2920) {
                         professeur1.setEchlon(Echlon.echlonE);
                         historiquePassage.setNouveauEchlon(Echlon.echlonE);
-                    }
                 }
                 case echlonE -> {
-                    if (differenceEnJours == 2920) {
                         professeur1.setEchlon(Echlon.echlonF);
                         historiquePassage.setNouveauEchlon(Echlon.echlonF);
-                    }
                 }
             }
 
@@ -184,7 +178,6 @@ public class DemmandeServiceImpl implements DemmandeService {
 
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
                 .ancienEchlon(professeur1.getEchlon())
-                .nouveauEchlon(professeur1.getEchlon())
                 .ancienPost(professeur1.getPost())
                 .nouveauPost(professeur1.getPost())
                 .ancienGrade(professeur1.getGrade())
@@ -206,6 +199,10 @@ public class DemmandeServiceImpl implements DemmandeService {
                 historiquePassage.setNouveauGrade(Grade.gradeD);
             }
         }
+
+        professeur1.setEchlon(Echlon.echlonA);
+        professeur1.setDateEffectEchlon(dateActuelle);
+        historiquePassage.setNouveauEchlon(Echlon.echlonA);
         professeurRepository.save(professeur1);
         historiquePassageRepository.save(historiquePassage);
 
@@ -233,13 +230,17 @@ public class DemmandeServiceImpl implements DemmandeService {
 
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
                 .ancienEchlon(professeur1.getEchlon())
-                .nouveauEchlon(professeur1.getEchlon())
-                .ancienPost(professeur1.getPost())
-                .nouveauPost(professeur1.getPost())
+                .nouveauEchlon(Echlon.echlonA)
                 .ancienGrade(professeur1.getGrade())
+                .nouveauGrade(Grade.gradeA)
+                .ancienPost(professeur1.getPost())
                 .dateEffect(dateActuelle).build();
 
+        professeur1.setGrade(Grade.gradeA);
+        professeur1.setEchlon(Echlon.echlonA);
         professeur1.setDateEffectPost(dateActuelle);
+        professeur1.setDateEffectGrade(dateActuelle);
+        professeur1.setDateEffectEchlon(dateActuelle);
 
         switch (professeur1.getPost()){
             case PA -> {
