@@ -40,8 +40,6 @@ public class DemmandeServiceImpl implements DemmandeService {
                 .collect(Collectors.toList());
         return demmandeList;
     }
-
-
     @Override
     public List<Demmande> listDemmande(Long doti) {
         Optional<Professeur> professeurOptional = professeurRepository.findById(doti);
@@ -58,12 +56,13 @@ public class DemmandeServiceImpl implements DemmandeService {
                 .collect(Collectors.toList());
         return demmandeList;
     }
-
     @Override
     public Demmande demmandeUpdateProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande) throws IOException {
         Optional<Professeur> professeur = professeurRepository.findById(doti);
+
         if(professeur.isEmpty())
             return null;
+
         Demmande demmande = Demmande.builder()
                 .employe(professeur.get())
                 .status(Status.EN_ATTENTE)
@@ -71,8 +70,8 @@ public class DemmandeServiceImpl implements DemmandeService {
                 .pieceJointe(ImageUtils.compressImage(pieceJointe.getBytes()))
                 .typeDemmande(typeDemmande)
                 .build();
-
-        return demmandeRepository.save(demmande);
+        demmandeRepository.save(demmande);
+        return demmande;
     }
     @Override
     public void rappelerProfUpdateGradePost(Long doti, TypeDemmande typeDemmande) {
@@ -152,7 +151,6 @@ public class DemmandeServiceImpl implements DemmandeService {
         historiquePassageRepository.save(historiquePassage);
         return historiquePassage;
     }
-
     @Override
     public HistoriquePassage updateGradeProfesseur(Long idProfesseur){
 
@@ -258,7 +256,6 @@ public class DemmandeServiceImpl implements DemmandeService {
 
         return  historiquePassage;
     }
-
     @Override
     public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande, TypeDemmande typeDemmande, String justification, Optional<EtatCivil> etatCivil, Optional<Integer> nmbreEnfs) {
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
@@ -291,7 +288,6 @@ public class DemmandeServiceImpl implements DemmandeService {
 
         return demmande;
     }
-
     @Override
     public Demmande refuseDemmandeUpdateProfesseur(Long idDemmande, TypeDemmande typeDemmande, String justification){
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);

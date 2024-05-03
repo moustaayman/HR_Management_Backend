@@ -1,5 +1,7 @@
 package com.example.hr_management_fsts_backend;
 
+import com.example.hr_management_fsts_backend.entities.Demmande;
+import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.enums.*;
@@ -14,7 +16,9 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mock.web.MockMultipartFile;
 
+import java.io.IOException;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -48,7 +52,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonA); // Example echlon
         professeur.setPost(Post.PA);
         professeur.setDateEffectEchlon(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -75,7 +79,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonB); // Example echlon
         professeur.setPost(Post.PA);
         professeur.setDateEffectEchlon(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -102,7 +106,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonD); // Example echlon
         professeur.setPost(Post.PA);
         professeur.setDateEffectEchlon(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -122,7 +126,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonD); // Example echlon
         professeur.setPost(Post.PH);
         professeur.setDateEffectEchlon(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -149,7 +153,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonE); // Example echlon
         professeur.setPost(Post.PES);
         professeur.setDateEffectEchlon(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -176,7 +180,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonB); // Example echlon
         professeur.setPost(Post.PA);
         professeur.setDateEffectGrade(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -203,7 +207,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonB); // Example echlon
         professeur.setPost(Post.PA);
         professeur.setDateEffectGrade(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -230,7 +234,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonB); // Example echlon
         professeur.setPost(Post.PH);
         professeur.setDateEffectGrade(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -257,7 +261,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonB); // Example echlon
         professeur.setPost(Post.PES);
         professeur.setDateEffectGrade(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -284,7 +288,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonB); // Example echlon
         professeur.setPost(Post.PH);
         professeur.setDateEffectGrade(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -306,7 +310,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonB); // Example echlon
         professeur.setPost(Post.PES);
         professeur.setDateEffectGrade(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -328,7 +332,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonB); // Example echlon
         professeur.setPost(Post.PA);
         professeur.setDateEffectPost(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -359,7 +363,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonB); // Example echlon
         professeur.setPost(Post.PH);
         professeur.setDateEffectPost(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -389,7 +393,7 @@ public class DemmandeServiceTest {
         professeur.setEchlon(Echlon.echlonB); // Example echlon
         professeur.setPost(Post.PES);
         professeur.setDateEffectPost(Date.valueOf(dateRecrutement));
-        Long doti = 123456L; // An ID that doesn't exist in the repository
+        Long doti = 123456L; 
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
@@ -400,5 +404,94 @@ public class DemmandeServiceTest {
         Assertions.assertEquals(Grade.gradeC, professeur.getGrade());
         Assertions.assertEquals(Echlon.echlonB, professeur.getEchlon());
         Assertions.assertEquals(Post.PES, professeur.getPost());
+    }
+
+    @Test
+    public void demmandeUpdateProfesseurPost() throws IOException {
+        Professeur professeur = new Professeur();
+        Long doti = 123456L; 
+        professeur.setDoti(doti);
+
+        Optional<Professeur> professeurOptional = Optional.of(professeur);
+        MockMultipartFile file = new MockMultipartFile("file", "test.txt", "text/plain", "test data".getBytes());
+
+        Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
+        Demmande demmande = demmandeService.demmandeUpdateProfesseur(doti, file, TypeDemmande.updatePost);
+
+        Assertions.assertNotNull(demmande);
+        Assertions.assertEquals(Status.EN_ATTENTE, demmande.getStatus());
+        Assertions.assertEquals(doti, demmande.getEmploye().getDoti());
+        Assertions.assertEquals(TypeDemmande.updatePost, demmande.getTypeDemmande());
+    }
+
+    @Test
+    public void demmandeUpdateProfesseurGrade() throws IOException {
+        Professeur professeur = new Professeur();
+        Long doti = 123456L; 
+        professeur.setDoti(doti);
+
+        Optional<Professeur> professeurOptional = Optional.of(professeur);
+        MockMultipartFile file = new MockMultipartFile("file", "test.txt", "text/plain", "test data".getBytes());
+
+        Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
+        Demmande demmande = demmandeService.demmandeUpdateProfesseur(doti, file, TypeDemmande.updateGrade);
+
+        Assertions.assertNotNull(demmande);
+        Assertions.assertEquals(Status.EN_ATTENTE, demmande.getStatus());
+        Assertions.assertEquals(doti, demmande.getEmploye().getDoti());
+        Assertions.assertEquals(TypeDemmande.updateGrade, demmande.getTypeDemmande());
+    }
+    
+    @Test
+    public void accepterDemmandeUpdateProfesseurPost(){
+        Long doti = 123456L;
+        Long dotiProf = 9999L;
+        Employe employe = new Employe();
+        employe.setDoti(dotiProf);
+
+        Demmande demmande = Demmande.builder().id(doti).typeDemmande(TypeDemmande.updatePost).employe(employe).build();
+        Optional<Demmande> optionalDemmande = Optional.of(demmande);
+        Mockito.when(demmandeRepository.findById(doti)).thenReturn(optionalDemmande);
+        String justification = "accepted";
+        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti, TypeDemmande.updatePost, justification, Optional.empty(), Optional.empty());
+
+        Assertions.assertNotNull(demmande1);
+        Assertions.assertEquals(Status.ACCEPTE, demmande1.getStatus());
+        Assertions.assertEquals(justification, demmande1.getJustification());
+    }
+    @Test
+    public void accepterDemmandeUpdateProfesseurGrade(){
+        Long doti = 123456L;
+        Long dotiProf = 9999L;
+        Employe employe = new Employe();
+        employe.setDoti(dotiProf);
+
+        Demmande demmande = Demmande.builder().id(doti).typeDemmande(TypeDemmande.updatePost).employe(employe).build();
+        Optional<Demmande> optionalDemmande = Optional.of(demmande);
+        Mockito.when(demmandeRepository.findById(doti)).thenReturn(optionalDemmande);
+        String justification = "accepted";
+        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti, TypeDemmande.updateGrade, justification, Optional.empty(), Optional.empty());
+
+        Assertions.assertNotNull(demmande1);
+        Assertions.assertEquals(Status.ACCEPTE, demmande1.getStatus());
+        Assertions.assertEquals(justification, demmande1.getJustification());
+    }
+
+    @Test
+    public void refuseDemmandeUpdateProfesseur(){
+        Long doti = 123456L;
+        Long dotiProf = 9999L;
+        Employe employe = new Employe();
+        employe.setDoti(dotiProf);
+
+        Demmande demmande = Demmande.builder().id(doti).typeDemmande(TypeDemmande.updatePost).employe(employe).build();
+        Optional<Demmande> optionalDemmande = Optional.of(demmande);
+        Mockito.when(demmandeRepository.findById(doti)).thenReturn(optionalDemmande);
+        String justification = "rejected";
+        Demmande demmande1 = demmandeService.refuseDemmandeUpdateProfesseur(doti, TypeDemmande.updatePost, justification);
+
+        Assertions.assertNotNull(demmande1);
+        Assertions.assertEquals(Status.REFUSE, demmande1.getStatus());
+        Assertions.assertEquals(justification, demmande1.getJustification());
     }
 }
