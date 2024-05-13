@@ -30,7 +30,7 @@ public class SecController {
     @PostMapping("/login")
     public Map<String, String> login(UserLoginRequest userLoginRequest){
         System.out.println("login");
-        Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userLoginRequest.username(), userLoginRequest.password()));
+        Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userLoginRequest.email(), userLoginRequest.password()));
         System.out.println(authentication);
         Instant instant = Instant.now();
         String scope = authentication.getAuthorities().stream().map(a->a.getAuthority()).collect(Collectors.joining(" "));
