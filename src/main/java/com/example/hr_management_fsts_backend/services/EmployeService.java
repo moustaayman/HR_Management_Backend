@@ -13,4 +13,5 @@ public interface EmployeService {
     Optional<Employe> getEmployeById(Long id);
     public Employe updateEmail(Long doti, String newEmail);
     public Employe updatePhoneNumber(Long doti, String newPhoneNumber);
+    public Employe getEmployeByEmail(String email);
 }
