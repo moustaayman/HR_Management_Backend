@@ -50,7 +50,8 @@ public class SecurityConfig {
                 .csrf(csrf->csrf.disable())
                 .authorizeHttpRequests(ar -> ar.requestMatchers("/auth/**").authenticated())
                 .authorizeHttpRequests(ar -> ar.requestMatchers("/**").permitAll())
-                .authorizeHttpRequests(ar -> ar.requestMatchers("/login").permitAll())
+                .authorizeHttpRequests(ar -> ar.requestMatchers("/api/**").permitAll())
+             //   .authorizeHttpRequests(ar -> ar.requestMatchers("/login").permitAll())
                 .oauth2ResourceServer(oa->oa.jwt(Customizer.withDefaults()))
                 .build();
     }

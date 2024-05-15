@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 public class UserServiceImpl implements UserService{
     private EmployeRepository employeRepository;
     @Override
-    public Employe addProfesseur(Professeur professeur) {
-        return employeRepository.save(professeur);
+    public Employe addEmploye(Employe employe) {
+        return employeRepository.save(employe);
     }
     @Override
     public Employe getUserByDoti(Long doti){

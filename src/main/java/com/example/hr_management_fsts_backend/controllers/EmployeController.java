@@ -2,11 +2,13 @@ package com.example.hr_management_fsts_backend.controllers;
 
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.Professeur;
+import com.example.hr_management_fsts_backend.enums.Role;
 import com.example.hr_management_fsts_backend.services.EmployeService;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,12 +22,14 @@ public class EmployeController {
     private EmployeService employeService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<List<Employe>> getAllEmploye() {
         List<Employe> employes = employeService.getAllEmployes();
         return new ResponseEntity<>(employes, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Employe> getEmployeById(@PathVariable Long id) {
         Optional<Employe> employe = employeService.getEmployeById(id);
 
@@ -39,7 +43,9 @@ public class EmployeController {
         return new ResponseEntity<>(updatedEmploye, HttpStatus.OK);
     }
 
+
     @PutMapping("/updatePhoneNumber/{doti}")
+    @PreAuthorize("hasAuthority('SCOPE_Professeur') or hasAuthority('SCOPE_Fonctionnaire')")
     public ResponseEntity<Employe> updatePhoneNumber(@PathVariable Long doti, @RequestParam String newPhoneNumber) {
         Employe updatedEmploye = employeService.updatePhoneNumber(doti, newPhoneNumber);
         return new ResponseEntity<>(updatedEmploye, HttpStatus.OK);

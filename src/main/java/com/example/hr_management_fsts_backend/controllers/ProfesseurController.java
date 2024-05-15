@@ -6,6 +6,7 @@ import com.example.hr_management_fsts_backend.services.ProfesseurService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -20,26 +21,36 @@ public class ProfesseurController {
     private final ProfesseurService professeurService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<List<Professeur>> getAllProfesseurs() {
         List<Professeur> professeurs = professeurService.getAllProfesseurs();
         return ResponseEntity.ok(professeurs);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('SCOPE_Professeur')")
     public ResponseEntity<Professeur> getProfesseurById(@PathVariable Long id) {
         Optional<Professeur> professeur = professeurService.getProfesseurById(id);
         return professeur.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Professeur> saveProfesseur(@RequestParam("image") MultipartFile photoPofile, Professeur professeur) throws IOException {
         Optional<Professeur> savedProfesseur = professeurService.saveProfesseur(professeur, photoPofile);
         return savedProfesseur.map(ResponseEntity::ok).orElse(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build());
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Void> deleteProfesseur(@PathVariable Long id) {
         professeurService.deleteProfesseur(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/testJwt")
+    @PreAuthorize("hasAuthority('SCOPE_RH')")
+    public void test(){
+        System.out.println("tst");
     }
 }
