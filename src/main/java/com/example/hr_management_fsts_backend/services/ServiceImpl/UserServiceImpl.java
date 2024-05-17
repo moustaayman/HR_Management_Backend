@@ -7,6 +7,8 @@ import com.example.hr_management_fsts_backend.services.UserService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @AllArgsConstructor
 public class UserServiceImpl implements UserService{
@@ -21,6 +23,8 @@ public class UserServiceImpl implements UserService{
     }
     @Override
     public Employe getEmployeByEmail(String email){
-        return employeRepository.findByEmail(email);
+        Optional<Employe> employe = employeRepository.findByEmail(email);
+        Employe employe1 = employe.orElseThrow();
+        return employe1;
     }
 }

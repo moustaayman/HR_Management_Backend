@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/professeurs")
+@RequestMapping("/api/v1/professeurs")
 @AllArgsConstructor
 public class ProfesseurController {
     private final ProfesseurService professeurService;
@@ -48,9 +48,5 @@ public class ProfesseurController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/testJwt")
-    @PreAuthorize("hasAuthority('SCOPE_RH')")
-    public void test(){
-        System.out.println("tst");
-    }
+
 }

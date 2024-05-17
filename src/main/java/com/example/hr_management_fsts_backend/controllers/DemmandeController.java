@@ -17,27 +17,28 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/demmandes")
+@RequestMapping("/api/v1/demmandes")
 @AllArgsConstructor
 public class DemmandeController {
 
     private DemmandeService demmandeService;
 
-    @GetMapping("/listDemmande")
+    @GetMapping
     @PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<List<Demmande>> listDemmande() {
         List<Demmande> demmandeList = demmandeService.listDemmande();
         return new ResponseEntity<>(demmandeList, HttpStatus.OK);
     }
 
-    @GetMapping("/list/{doti}")
+    @GetMapping("/{doti}")
     @PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<List<Demmande>> listDemmandeByDoti(@PathVariable Long doti) {
         List<Demmande> demmandeList = demmandeService.listDemmande(doti);
         return new ResponseEntity<>(demmandeList, HttpStatus.OK);
     }
 
-    @PostMapping("/updateProfesseur/{doti}")
+    // Update the request (demmande) associated with the professor's ID (doti).
+    @PostMapping("/{doti}")
     @PreAuthorize("hasAuthority('SCOPE_Professeur')")
     public ResponseEntity<Demmande> demmandeUpdateProfesseur(@PathVariable Long doti,
                                                              @RequestParam("pieceJointe") MultipartFile pieceJointe,

@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
@@ -35,7 +36,7 @@ public class SecurityController {
             return null;
 
         Instant instant = Instant.now();
-        String scope = authentication.getAuthorities().stream().map(a->a.getAuthority()).collect(Collectors.joining(" "));
+        String scope = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.joining(" "));
         JwtClaimsSet jwtClaimsSet = JwtClaimsSet.builder()
                 .issuedAt(instant.plus(10, ChronoUnit.MINUTES))
                 .subject(userLoginRequest.email())
@@ -52,16 +53,14 @@ public class SecurityController {
 
     @PostMapping("/signupProfesseur")
     public Map<String, String> signup(Professeur professeurRegisterRequest){
-        //
-        //System.out.println(professeurRegisterRequest.getRole());
+
+
         if(!professeurRegisterRequest.getRole().equals(Role.Professeur))
             return null;
-        System.out.println("hhhhhhhh");
-        System.out.println(professeurRegisterRequest.getRole());
+
         professeurRegisterRequest.setPassword(passwordEncoder.encode(professeurRegisterRequest.getPassword()));
         Employe user = userService.addEmploye(professeurRegisterRequest);
         Employe user1 = userService.getEmployeByEmail(professeurRegisterRequest.getEmail());
-
 
 
         if(!(user == null)) {
@@ -84,17 +83,13 @@ public class SecurityController {
     }
     @PostMapping("/signupRH")
     public Map<String, String> signupRH(Employe employe){
-        //
-        //System.out.println(professeurRegisterRequest.getRole());
+
         if(!employe.getRole().equals(Role.RH))
             return null;
-
 
         employe.setPassword(passwordEncoder.encode(employe.getPassword()));
         Employe user = userService.addEmploye(employe);
         Employe user1 = userService.getEmployeByEmail(employe.getEmail());
-
-
 
         if(!(user == null)) {
             Instant instant = Instant.now();

@@ -6,7 +6,6 @@ import org.apache.catalina.User;
 
 public interface UserService {
     public Employe addEmploye(Employe employe);
-    //public Employe getUserById(Long id);
     public Employe getUserByDoti(Long doti);
     public Employe getEmployeByEmail(String email);
 }

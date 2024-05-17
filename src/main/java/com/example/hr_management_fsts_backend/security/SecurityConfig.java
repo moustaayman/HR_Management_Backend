@@ -48,7 +48,7 @@ public class SecurityConfig {
         return httpSecurity
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf->csrf.disable())
-                .authorizeHttpRequests(ar -> ar.requestMatchers("/auth/**").authenticated())
+             //   .authorizeHttpRequests(ar -> ar.requestMatchers("/auth/**").authenticated())
                 .authorizeHttpRequests(ar -> ar.requestMatchers("/**").permitAll())
                 .authorizeHttpRequests(ar -> ar.requestMatchers("/api/**").permitAll())
              //   .authorizeHttpRequests(ar -> ar.requestMatchers("/login").permitAll())

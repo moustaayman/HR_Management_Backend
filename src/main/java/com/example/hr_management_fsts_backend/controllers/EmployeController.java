@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/employes")
+@RequestMapping("/api/v1/employes")
 @AllArgsConstructor
 public class EmployeController {
 
@@ -32,6 +32,14 @@ public class EmployeController {
     @PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Employe> getEmployeById(@PathVariable Long id) {
         Optional<Employe> employe = employeService.getEmployeById(id);
+
+        return employe.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
+                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+    @GetMapping("/findByEmail/{email}")
+    @PreAuthorize("hasAuthority('SCOPE_Professeur')")
+    public ResponseEntity<Employe> findByEmail(@PathVariable String email) {
+        Optional<Employe> employe = employeService.getEmployeByEmail(email);
 
         return employe.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
