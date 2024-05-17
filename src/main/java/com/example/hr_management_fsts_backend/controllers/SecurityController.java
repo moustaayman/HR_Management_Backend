@@ -30,7 +30,7 @@ public class SecurityController {
     private PasswordEncoder passwordEncoder;
 
     @PostMapping("/login")
-    public Map<String, String> login(UserLoginRequest userLoginRequest){
+    public Map<String, String> login(@RequestBody UserLoginRequest userLoginRequest){
         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userLoginRequest.email(), userLoginRequest.password()));
         if(!authentication.isAuthenticated())
             return null;
@@ -52,7 +52,7 @@ public class SecurityController {
     }
 
     @PostMapping("/signupProfesseur")
-    public Map<String, String> signup(Professeur professeurRegisterRequest){
+    public Map<String, String> signup(@RequestBody Professeur professeurRegisterRequest){
 
 
         if(!professeurRegisterRequest.getRole().equals(Role.Professeur))
@@ -82,7 +82,7 @@ public class SecurityController {
         return Map.of("accessToken", null);
     }
     @PostMapping("/signupRH")
-    public Map<String, String> signupRH(Employe employe){
+    public Map<String, String> signupRH(@RequestBody Employe employe){
 
         if(!employe.getRole().equals(Role.RH))
             return null;
