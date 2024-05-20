@@ -1,6 +1,7 @@
 package com.example.hr_management_fsts_backend.entities;
 
 import com.example.hr_management_fsts_backend.enums.*;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -38,7 +39,8 @@ public class Employe {
     private String email;
     @Pattern(regexp="\\d{10}", message="Phone number must be 10 digits")
     private String phoneNumber;
-    @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "employe", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JsonManagedReference
     private List<Demmande> demmandeCollection;
     @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
     private List<HistoriquePassage> historiquePassageCollection;

@@ -2,6 +2,7 @@ package com.example.hr_management_fsts_backend.entities;
 
 import com.example.hr_management_fsts_backend.enums.Status;
 import com.example.hr_management_fsts_backend.enums.TypeDemmande;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,6 +22,7 @@ public class Demmande {
     private Date DateReponse;
     private TypeDemmande typeDemmande;
     private String justification;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonBackReference
     private Employe employe;
 }

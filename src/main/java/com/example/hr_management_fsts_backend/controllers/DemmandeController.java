@@ -4,8 +4,10 @@ import com.example.hr_management_fsts_backend.entities.Demmande;
 import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
 import com.example.hr_management_fsts_backend.enums.EtatCivil;
 import com.example.hr_management_fsts_backend.enums.TypeDemmande;
+import com.example.hr_management_fsts_backend.repositories.DemmandeRepository;
 import com.example.hr_management_fsts_backend.services.DemmandeService;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,9 +20,12 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/demmandes")
 @AllArgsConstructor
+@CrossOrigin("http://localhost:5173/")
 public class DemmandeController {
 
     private DemmandeService demmandeService;
+    @Autowired
+    private DemmandeRepository demmandeRepository;
 
     @GetMapping("/listDemmande")
     public ResponseEntity<List<Demmande>> listDemmande() {
@@ -84,5 +89,22 @@ public class DemmandeController {
         Demmande demmande = demmandeService.refuseDemmandeUpdateProfesseur(idDemmande, typeDemmande, justification);
         return new ResponseEntity<>(demmande, HttpStatus.OK);
     }
+    @DeleteMapping("/delete/{idDemmande}")
+    public ResponseEntity<Void> deleteDemmandeById(@PathVariable Long idDemmande) {
+        Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
+        if (demmandeOptional.isPresent()) {
+            demmandeRepository.deleteById(idDemmande);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+    @PostMapping("/add")
+    public ResponseEntity<Demmande> addDemmande(@RequestBody Demmande demmande) {
+        Demmande savedDemmande = demmandeRepository.save(demmande);
+        return new ResponseEntity<>(savedDemmande, HttpStatus.CREATED);
+    }
+
+
 
 }

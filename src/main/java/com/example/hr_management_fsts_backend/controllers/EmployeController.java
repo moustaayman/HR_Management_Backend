@@ -15,6 +15,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/employes")
 @AllArgsConstructor
+@CrossOrigin("http://localhost:5173/")
 public class EmployeController {
 
     private EmployeService employeService;
