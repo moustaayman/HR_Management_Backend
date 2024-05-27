@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface HistoriquePassageService {
     public List<HistoriquePassage> listHistoriquePassages();
+    public List<HistoriquePassage> listHistoriquePassagesByDoti(Long doti);
 }
