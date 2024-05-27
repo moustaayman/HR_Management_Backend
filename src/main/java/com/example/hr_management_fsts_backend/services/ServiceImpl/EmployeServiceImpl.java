@@ -27,6 +27,11 @@ public class EmployeServiceImpl implements EmployeService {
     public Optional<Employe> getEmployeById(Long id) {
         return employeRepository.findById(id);
     }
+    @Override
+    public Optional<Employe> getEmployeByEmail(String email) {
+        Optional<Employe> employe = employeRepository.findByEmail(email);
+        return employe;
+    }
 
     @Override
     public Employe updateEmail(Long doti, String newEmail) {

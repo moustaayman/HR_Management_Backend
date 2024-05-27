@@ -21,6 +21,7 @@ public class Employe {
     private byte [] photoProfile;
     private String nom;
     private String prenom;
+    private String password;
     private Date dateNaissance;
     private String lieuNaissance;
     private String cin;
@@ -36,10 +37,12 @@ public class Employe {
     private Date dateEffectEchlon;
     private Sexe sexe;
     private int nombreEnfants;
+    @Column(unique = true)
     private String email;
     @Pattern(regexp="\\d{10}", message="Phone number must be 10 digits")
     private String phoneNumber;
-    @OneToMany(mappedBy = "employe", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private Role role;
+    @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<Demmande> demmandeCollection;
     @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)

@@ -2,18 +2,20 @@ package com.example.hr_management_fsts_backend.controllers;
 
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.Professeur;
+import com.example.hr_management_fsts_backend.enums.Role;
 import com.example.hr_management_fsts_backend.services.EmployeService;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/employes")
+@RequestMapping("/api/v1/employes")
 @AllArgsConstructor
 @CrossOrigin("http://localhost:5173/")
 public class EmployeController {
@@ -21,14 +23,24 @@ public class EmployeController {
     private EmployeService employeService;
 
     @GetMapping
+    //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<List<Employe>> getAllEmploye() {
         List<Employe> employes = employeService.getAllEmployes();
         return new ResponseEntity<>(employes, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
+//    @PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Employe> getEmployeById(@PathVariable Long id) {
         Optional<Employe> employe = employeService.getEmployeById(id);
+
+        return employe.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
+                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+    @GetMapping("/findByEmail/{email}")
+//    @PreAuthorize("hasAuthority('SCOPE_Professeur')")
+    public ResponseEntity<Employe> findByEmail(@PathVariable String email) {
+        Optional<Employe> employe = employeService.getEmployeByEmail(email);
 
         return employe.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
@@ -40,7 +52,9 @@ public class EmployeController {
         return new ResponseEntity<>(updatedEmploye, HttpStatus.OK);
     }
 
+
     @PutMapping("/updatePhoneNumber/{doti}")
+    //@PreAuthorize("hasAuthority('SCOPE_Professeur') or hasAuthority('SCOPE_Fonctionnaire')")
     public ResponseEntity<Employe> updatePhoneNumber(@PathVariable Long doti, @RequestParam String newPhoneNumber) {
         Employe updatedEmploye = employeService.updatePhoneNumber(doti, newPhoneNumber);
         return new ResponseEntity<>(updatedEmploye, HttpStatus.OK);

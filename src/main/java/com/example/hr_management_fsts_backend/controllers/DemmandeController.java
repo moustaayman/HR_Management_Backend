@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/demmandes")
+@RequestMapping("/api/v1/demmandes")
 @AllArgsConstructor
 @CrossOrigin("http://localhost:5173/")
 public class DemmandeController {
@@ -27,19 +28,23 @@ public class DemmandeController {
     @Autowired
     private DemmandeRepository demmandeRepository;
 
-    @GetMapping("/listDemmande")
+    @GetMapping
+    //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<List<Demmande>> listDemmande() {
         List<Demmande> demmandeList = demmandeService.listDemmande();
         return new ResponseEntity<>(demmandeList, HttpStatus.OK);
     }
 
-    @GetMapping("/list/{doti}")
+    @GetMapping("/{doti}")
+    //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<List<Demmande>> listDemmandeByDoti(@PathVariable Long doti) {
         List<Demmande> demmandeList = demmandeService.listDemmande(doti);
         return new ResponseEntity<>(demmandeList, HttpStatus.OK);
     }
 
-    @PostMapping("/updateProfesseur/{doti}")
+    // Update the request (demmande) associated with the professor's ID (doti).
+    @PostMapping("/{doti}")
+    //@PreAuthorize("hasAuthority('SCOPE_Professeur')")
     public ResponseEntity<Demmande> demmandeUpdateProfesseur(@PathVariable Long doti,
                                                              @RequestParam("pieceJointe") MultipartFile pieceJointe,
                                                              @RequestParam("typeDemmande") TypeDemmande typeDemmande) throws IOException {
@@ -48,6 +53,7 @@ public class DemmandeController {
     }
 
     @PostMapping("/rappelerProfUpdateGradePost/{doti}")
+    //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Void> rappelerProfUpdateGradePost(@PathVariable Long doti,
                                                             @RequestParam("typeDemmande") TypeDemmande typeDemmande) {
         demmandeService.rappelerProfUpdateGradePost(doti, typeDemmande);
@@ -55,24 +61,27 @@ public class DemmandeController {
     }
 
     @PostMapping("/updatePostProfesseur/{idProfesseur}")
+    //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<HistoriquePassage> updatePostProfesseur(@PathVariable Long idProfesseur) {
         HistoriquePassage historiquePassage = demmandeService.updatePostProfesseur(idProfesseur);
         return new ResponseEntity<>(historiquePassage, HttpStatus.OK);
     }
 
     @PostMapping("/updateGradeProfesseur/{idProfesseur}")
+    //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<HistoriquePassage> updateGradeProfesseur(@PathVariable Long idProfesseur) {
         HistoriquePassage historiquePassage = demmandeService.updateGradeProfesseur(idProfesseur);
         return new ResponseEntity<>(historiquePassage, HttpStatus.OK);
     }
 
-    @PostMapping("/updateEchlonProfesseur/{doti}")
+    //@PostMapping("/updateEchlonProfesseur/{doti}")
     public ResponseEntity<HistoriquePassage> updateEchlonProfesseur(@PathVariable Long doti) {
         HistoriquePassage historiquePassage = demmandeService.updateEchlonProfesseur(doti);
         return new ResponseEntity<>(historiquePassage, HttpStatus.OK);
     }
 
     @PostMapping("/accepterDemmandeUpdateProfesseur/{idDemmande}")
+    //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Demmande> accepterDemmandeUpdateProfesseur(@PathVariable Long idDemmande,
                                                                      @RequestParam("typeDemmande") TypeDemmande typeDemmande,
                                                                      @RequestParam("justification") String justification,
@@ -83,6 +92,7 @@ public class DemmandeController {
     }
 
     @PostMapping("/refuseDemmandeUpdateProfesseur/{idDemmande}")
+    //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Demmande> refuseDemmandeUpdateProfesseur(@PathVariable Long idDemmande,
                                                                    @RequestParam("typeDemmande") TypeDemmande typeDemmande,
                                                                    @RequestParam("justification") String justification) {
