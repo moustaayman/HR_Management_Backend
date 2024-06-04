@@ -45,9 +45,9 @@ public class DemmandeController {
     // Update the request (demmande) associated with the professor's ID (doti).
     @PostMapping("/{doti}")
     //@PreAuthorize("hasAuthority('SCOPE_Professeur')")
-    public ResponseEntity<Demmande> demmandeUpdateProfesseur(@PathVariable Long doti,
-                                                             @RequestParam("pieceJointe") MultipartFile pieceJointe,
-                                                             @RequestParam("typeDemmande") TypeDemmande typeDemmande) throws IOException {
+    public ResponseEntity<Demmande> demmandeUpdateProfesseur(@RequestBody Long doti,
+                                                             @RequestBody MultipartFile pieceJointe,
+                                                             @RequestBody TypeDemmande typeDemmande) throws IOException {
         Demmande updatedDemmande = demmandeService.demmandeUpdateProfesseur(doti, pieceJointe, typeDemmande);
         return new ResponseEntity<>(updatedDemmande, HttpStatus.OK);
     }
