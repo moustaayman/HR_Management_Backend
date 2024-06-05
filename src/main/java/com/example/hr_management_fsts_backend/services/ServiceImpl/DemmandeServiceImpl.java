@@ -52,7 +52,7 @@ public class DemmandeServiceImpl implements DemmandeService {
         return demmandeOptional.map(DemmandeMapper::toSingleDto).orElse(null);
     }
     @Override
-    public Demmande demmandeUpdateProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande) throws IOException {
+    public Demmande demmandeUpdateProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande, Optional<EtatCivil> etatCivil, Optional<Integer> nmbreEnfs) throws IOException {
         Optional<Professeur> professeur = professeurRepository.findById(doti);
 
         if(professeur.isEmpty())
@@ -65,6 +65,12 @@ public class DemmandeServiceImpl implements DemmandeService {
                 .pieceJointe(ImageUtils.compressImage(pieceJointe.getBytes()))
                 .typeDemmande(typeDemmande)
                 .build();
+
+        if(typeDemmande == TypeDemmande.NmbreEnfs && nmbreEnfs.isPresent())
+            demmande.setNmbreEnfts(nmbreEnfs.get());
+        else if(typeDemmande == TypeDemmande.EtatCivil && etatCivil.isPresent())
+            demmande.setEtatCivil(etatCivil.get());
+
         demmandeRepository.save(demmande);
         return demmande;
     }
@@ -252,7 +258,7 @@ public class DemmandeServiceImpl implements DemmandeService {
         return  historiquePassage;
     }
     @Override
-    public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande, TypeDemmande typeDemmande, String justification, Optional<EtatCivil> etatCivil, Optional<Integer> nmbreEnfs) {
+    public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande, String justification) {
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
         if(demmandeOptional.isEmpty())
             return null;
@@ -271,10 +277,10 @@ public class DemmandeServiceImpl implements DemmandeService {
                 return null;
 
             Professeur professeur = professeurOptional.get();
-            if(demmande.getTypeDemmande() == TypeDemmande.NmbreEnfs && nmbreEnfs.isPresent()){
-                professeur.setNombreEnfants(nmbreEnfs.get());
-            } else if (demmande.getTypeDemmande() == TypeDemmande.EtatCivil && etatCivil.isPresent()) {
-                professeur.setEtatCivil(etatCivil.get());
+            if(demmande.getTypeDemmande() == TypeDemmande.NmbreEnfs){
+                professeur.setNombreEnfants(demmande.getNmbreEnfts());
+            } else if (demmande.getTypeDemmande() == TypeDemmande.EtatCivil) {
+                professeur.setEtatCivil(demmande.getEtatCivil());
             }
             professeurRepository.save(professeur);
         }

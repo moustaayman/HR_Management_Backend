@@ -1,5 +1,6 @@
 package com.example.hr_management_fsts_backend.entities;
 
+import com.example.hr_management_fsts_backend.enums.EtatCivil;
 import com.example.hr_management_fsts_backend.enums.Status;
 import com.example.hr_management_fsts_backend.enums.TypeDemmande;
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -23,6 +24,8 @@ public class Demmande {
     private Date DateReponse;
     private TypeDemmande typeDemmande;
     private String justification;
+    private Integer nmbreEnfts;
+    private EtatCivil etatCivil;
     @ManyToOne(fetch = FetchType.EAGER)
     @JsonBackReference
     private Employe employe = new Employe();

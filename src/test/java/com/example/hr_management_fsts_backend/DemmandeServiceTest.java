@@ -30,10 +30,7 @@ public class DemmandeServiceTest {
     private ProfesseurRepository professeurRepository;
     @Mock
     private DemmandeRepository demmandeRepository;
-    @Mock
-    private HistoriquePassageRepository historiquePassageRepository;
-    @Mock
-    private JavaMailSender mailSender;
+
     @InjectMocks
     private DemmandeServiceImpl demmandeService;
 
@@ -416,7 +413,7 @@ public class DemmandeServiceTest {
         MockMultipartFile file = new MockMultipartFile("file", "test.txt", "text/plain", "test data".getBytes());
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
-        Demmande demmande = demmandeService.demmandeUpdateProfesseur(doti, file, TypeDemmande.updatePost);
+        Demmande demmande = demmandeService.demmandeUpdateProfesseur(doti, file, TypeDemmande.updatePost, Optional.empty(), Optional.empty());
 
         Assertions.assertNotNull(demmande);
         Assertions.assertEquals(Status.EN_ATTENTE, demmande.getStatus());
@@ -434,7 +431,7 @@ public class DemmandeServiceTest {
         MockMultipartFile file = new MockMultipartFile("file", "test.txt", "text/plain", "test data".getBytes());
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
-        Demmande demmande = demmandeService.demmandeUpdateProfesseur(doti, file, TypeDemmande.updateGrade);
+        Demmande demmande = demmandeService.demmandeUpdateProfesseur(doti, file, TypeDemmande.updateGrade, Optional.empty(), Optional.empty());
 
         Assertions.assertNotNull(demmande);
         Assertions.assertEquals(Status.EN_ATTENTE, demmande.getStatus());
@@ -453,7 +450,7 @@ public class DemmandeServiceTest {
         Optional<Demmande> optionalDemmande = Optional.of(demmande);
         Mockito.when(demmandeRepository.findById(doti)).thenReturn(optionalDemmande);
         String justification = "accepted";
-        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti, TypeDemmande.updatePost, justification, Optional.empty(), Optional.empty());
+        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti, justification);
 
         Assertions.assertNotNull(demmande1);
         Assertions.assertEquals(Status.ACCEPTE, demmande1.getStatus());
@@ -470,11 +467,32 @@ public class DemmandeServiceTest {
         Optional<Demmande> optionalDemmande = Optional.of(demmande);
         Mockito.when(demmandeRepository.findById(doti)).thenReturn(optionalDemmande);
         String justification = "accepted";
-        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti, TypeDemmande.updateGrade, justification, Optional.empty(), Optional.empty());
+        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti, justification);
 
         Assertions.assertNotNull(demmande1);
         Assertions.assertEquals(Status.ACCEPTE, demmande1.getStatus());
         Assertions.assertEquals(justification, demmande1.getJustification());
+    }
+
+
+    @Test
+    public void accepterDemmandeUpdateProfesseurNmbrsEnfts(){
+        Long doti = 123456L;
+        Long dotiProf = 9999L;
+        Employe employe = new Employe();
+        employe.setDoti(dotiProf);
+
+        Demmande demmande = Demmande.builder().id(doti).typeDemmande(TypeDemmande.updatePost).employe(employe).nmbreEnfts(3).build();
+        Optional<Demmande> optionalDemmande = Optional.of(demmande);
+        Mockito.when(demmandeRepository.findById(doti)).thenReturn(optionalDemmande);
+        String justification = "accepted";
+        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti, justification);
+
+        Assertions.assertNotNull(demmande1);
+        Assertions.assertEquals(Status.ACCEPTE, demmande1.getStatus());
+        Assertions.assertEquals(justification, demmande1.getJustification());
+
+      //  Professeur professeur = professeurRepository.findById(do)
     }
 
     @Test

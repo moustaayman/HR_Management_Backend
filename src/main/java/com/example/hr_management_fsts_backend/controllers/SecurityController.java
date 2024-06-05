@@ -55,7 +55,7 @@ public class SecurityController {
     @PostMapping("/signupProfesseur")
     public Map<String, String> signup(@RequestBody Professeur professeurRegisterRequest){
 
-
+        System.out.println("hhh");
         if(!professeurRegisterRequest.getRole().equals(Role.Professeur))
             return null;
 

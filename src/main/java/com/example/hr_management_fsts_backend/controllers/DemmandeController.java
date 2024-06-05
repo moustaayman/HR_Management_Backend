@@ -54,8 +54,10 @@ public class DemmandeController {
     //@PreAuthorize("hasAuthority('ROLE_Professeur')")
     public ResponseEntity<Demmande> demmandeUpdateProfesseur(@PathVariable Long doti,
                                                              @RequestParam MultipartFile pieceJointe,
-                                                             @RequestParam TypeDemmande typeDemmande) throws IOException {
-        Demmande updatedDemmande = demmandeService.demmandeUpdateProfesseur(doti, pieceJointe, typeDemmande);
+                                                             @RequestParam TypeDemmande typeDemmande,
+                                                             @RequestParam(required = false) Optional<Integer> NmbrEnfs,
+                                                             @RequestParam(required = false) Optional<EtatCivil> etatCivil) throws IOException {
+        Demmande updatedDemmande = demmandeService.demmandeUpdateProfesseur(doti, pieceJointe, typeDemmande, etatCivil, NmbrEnfs);
         return new ResponseEntity<>(updatedDemmande, HttpStatus.OK);
     }
 
@@ -90,11 +92,8 @@ public class DemmandeController {
     @PostMapping("/accepterDemmandeUpdateProfesseur/{idDemmande}")
     //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Demmande> accepterDemmandeUpdateProfesseur(@PathVariable Long idDemmande,
-                                                                     @RequestParam("typeDemmande") TypeDemmande typeDemmande,
-                                                                     @RequestParam("justification") String justification,
-                                                                     @RequestParam("etatCivil") Optional<EtatCivil> etatCivil,
-                                                                     @RequestParam("nmbreEnfs") Optional<Integer> nmbreEnfs) {
-        Demmande demmande = demmandeService.accepterDemmandeUpdateProfesseur(idDemmande, typeDemmande, justification, etatCivil, nmbreEnfs);
+                                                                     @RequestBody String justification) {
+        Demmande demmande = demmandeService.accepterDemmandeUpdateProfesseur(idDemmande, justification);
         return new ResponseEntity<>(demmande, HttpStatus.OK);
     }
 
