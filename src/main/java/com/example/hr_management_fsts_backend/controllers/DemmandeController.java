@@ -40,8 +40,8 @@ public class DemmandeController {
     @GetMapping("/{doti}")
     //@PreAuthorize("hasAuthority('SCOPE_RH')")
     // list demmande by doti(Employee)
-    public ResponseEntity<List<Demmande>> listDemmandeByDoti(@PathVariable Long doti) {
-        List<Demmande> demmandeList = demmandeService.listDemmande(doti);
+    public ResponseEntity<List<AllDemmandeDto>> listDemmandeByDoti(@PathVariable Long doti) {
+        List<AllDemmandeDto> demmandeList = demmandeService.listDemmandeByDotiEmployee(doti);
         return new ResponseEntity<>(demmandeList, HttpStatus.OK);
     }
     @GetMapping("/singleDemmande/{doti}")

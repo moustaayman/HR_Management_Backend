@@ -40,20 +40,12 @@ public class DemmandeServiceImpl implements DemmandeService {
         return DemmandeMapper.toDtoList(demmandeList);
     }
     @Override
-    public List<Demmande> listDemmande(Long doti) {
-        Optional<Professeur> professeurOptional = professeurRepository.findById(doti);
-        if(professeurOptional.isEmpty())
+    public List<AllDemmandeDto> listDemmandeByDotiEmployee(Long doti) {
+        List <Demmande> demmandeList = demmandeRepository.findByEmployeDoti(doti);
+        if(demmandeList.isEmpty())
             return null;
 
-        Professeur professeur = professeurOptional.get();
-        List<Demmande> demmandeList = professeur.getDemmandeCollection();
-        demmandeList = demmandeList.stream()
-                .map(demmande -> {
-                    demmande.setPieceJointe(ImageUtils.decompressImage(demmande.getPieceJointe()));
-                    return demmande;
-                })
-                .collect(Collectors.toList());
-        return demmandeList;
+        return DemmandeMapper.toDtoList(demmandeList);
     }
     public SingleDemmandeDto singleDemmande(Long doti){
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(doti);

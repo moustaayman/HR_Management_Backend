@@ -17,7 +17,7 @@ public interface DemmandeService {
     //all demmande
     public List<AllDemmandeDto> listDemmande();
     //all demmande of an employee
-    public List<Demmande> listDemmande(Long doti);
+    public List<AllDemmandeDto> listDemmandeByDotiEmployee(Long doti);
     // single demmande of an employee
     public SingleDemmandeDto singleDemmande(Long doti);
     public Demmande demmandeUpdateProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande) throws IOException;
