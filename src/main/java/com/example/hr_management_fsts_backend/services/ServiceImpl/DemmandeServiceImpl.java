@@ -1,9 +1,12 @@
 package com.example.hr_management_fsts_backend.services.ServiceImpl;
 
+import com.example.hr_management_fsts_backend.DTOs.AllDemmandeDto;
+import com.example.hr_management_fsts_backend.DTOs.SingleDemmandeDto;
 import com.example.hr_management_fsts_backend.entities.Demmande;
 import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.enums.*;
+import com.example.hr_management_fsts_backend.mappers.DemmandeMapper;
 import com.example.hr_management_fsts_backend.repositories.DemmandeRepository;
 import com.example.hr_management_fsts_backend.repositories.HistoriquePassageRepository;
 import com.example.hr_management_fsts_backend.repositories.ProfesseurRepository;
@@ -30,15 +33,11 @@ public class DemmandeServiceImpl implements DemmandeService {
     private HistoriquePassageRepository historiquePassageRepository;
     private JavaMailSender mailSender;
     @Override
-    public List<Demmande> listDemmande() {
+    public List<AllDemmandeDto> listDemmande() {
         List<Demmande> demmandeList = demmandeRepository.findAll();
-        demmandeList = demmandeList.stream()
-                .map(demmande -> {
-                    demmande.setPieceJointe(ImageUtils.decompressImage(demmande.getPieceJointe()));
-                    return demmande;
-                })
-                .collect(Collectors.toList());
-        return demmandeList;
+
+
+        return DemmandeMapper.toDtoList(demmandeList);
     }
     @Override
     public List<Demmande> listDemmande(Long doti) {
@@ -55,6 +54,10 @@ public class DemmandeServiceImpl implements DemmandeService {
                 })
                 .collect(Collectors.toList());
         return demmandeList;
+    }
+    public SingleDemmandeDto singleDemmande(Long doti){
+        Optional<Demmande> demmandeOptional = demmandeRepository.findById(doti);
+        return demmandeOptional.map(DemmandeMapper::toSingleDto).orElse(null);
     }
     @Override
     public Demmande demmandeUpdateProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande) throws IOException {

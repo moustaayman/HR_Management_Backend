@@ -1,5 +1,7 @@
 package com.example.hr_management_fsts_backend.controllers;
 
+import com.example.hr_management_fsts_backend.DTOs.AllDemmandeDto;
+import com.example.hr_management_fsts_backend.DTOs.SingleDemmandeDto;
 import com.example.hr_management_fsts_backend.entities.Demmande;
 import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
 import com.example.hr_management_fsts_backend.enums.EtatCivil;
@@ -30,24 +32,29 @@ public class DemmandeController {
 
     @GetMapping
     //@PreAuthorize("hasAuthority('SCOPE_RH')")
-    public ResponseEntity<List<Demmande>> listDemmande() {
-        List<Demmande> demmandeList = demmandeService.listDemmande();
+    public ResponseEntity<List<AllDemmandeDto>> listDemmande() {
+        List<AllDemmandeDto> demmandeList = demmandeService.listDemmande();
         return new ResponseEntity<>(demmandeList, HttpStatus.OK);
     }
 
     @GetMapping("/{doti}")
     //@PreAuthorize("hasAuthority('SCOPE_RH')")
+    // list demmande by doti(Employee)
     public ResponseEntity<List<Demmande>> listDemmandeByDoti(@PathVariable Long doti) {
         List<Demmande> demmandeList = demmandeService.listDemmande(doti);
         return new ResponseEntity<>(demmandeList, HttpStatus.OK);
     }
-
+    @GetMapping("/singleDemmande/{doti}")
+    // list demmande by doti(Demmande)
+    public ResponseEntity<SingleDemmandeDto> singleDemmande(@PathVariable Long doti){
+        return new ResponseEntity<>(demmandeService.singleDemmande(doti), HttpStatus.OK) ;
+    }
     // Update the request (demmande) associated with the professor's ID (doti).
     @PostMapping("/{doti}")
-    //@PreAuthorize("hasAuthority('SCOPE_Professeur')")
-    public ResponseEntity<Demmande> demmandeUpdateProfesseur(@RequestBody Long doti,
-                                                             @RequestBody MultipartFile pieceJointe,
-                                                             @RequestBody TypeDemmande typeDemmande) throws IOException {
+    //@PreAuthorize("hasAuthority('ROLE_Professeur')")
+    public ResponseEntity<Demmande> demmandeUpdateProfesseur(@PathVariable Long doti,
+                                                             @RequestParam MultipartFile pieceJointe,
+                                                             @RequestParam TypeDemmande typeDemmande) throws IOException {
         Demmande updatedDemmande = demmandeService.demmandeUpdateProfesseur(doti, pieceJointe, typeDemmande);
         return new ResponseEntity<>(updatedDemmande, HttpStatus.OK);
     }
@@ -74,7 +81,7 @@ public class DemmandeController {
         return new ResponseEntity<>(historiquePassage, HttpStatus.OK);
     }
 
-    //@PostMapping("/updateEchlonProfesseur/{doti}")
+    @PostMapping("/updateEchlonProfesseur/{doti}")
     public ResponseEntity<HistoriquePassage> updateEchlonProfesseur(@PathVariable Long doti) {
         HistoriquePassage historiquePassage = demmandeService.updateEchlonProfesseur(doti);
         return new ResponseEntity<>(historiquePassage, HttpStatus.OK);
@@ -100,6 +107,7 @@ public class DemmandeController {
         return new ResponseEntity<>(demmande, HttpStatus.OK);
     }
     @DeleteMapping("/delete/{idDemmande}")
+    //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Void> deleteDemmandeById(@PathVariable Long idDemmande) {
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
         if (demmandeOptional.isPresent()) {
@@ -109,11 +117,7 @@ public class DemmandeController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
-    @PostMapping("/add")
-    public ResponseEntity<Demmande> addDemmande(@RequestBody Demmande demmande) {
-        Demmande savedDemmande = demmandeRepository.save(demmande);
-        return new ResponseEntity<>(savedDemmande, HttpStatus.CREATED);
-    }
+
 
 
 

@@ -16,13 +16,14 @@ public class Demmande {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     @Lob
+    @Column(columnDefinition = "MEDIUMBLOB")
     private byte [] pieceJointe;
     private Status status;
     private Date dateDemmande;
     private Date DateReponse;
     private TypeDemmande typeDemmande;
     private String justification;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonBackReference
-    private Employe employe;
+    private Employe employe = new Employe();
 }

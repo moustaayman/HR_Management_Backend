@@ -46,5 +46,6 @@ public class Employe {
     @JsonManagedReference
     private List<Demmande> demmandeCollection;
     @OneToMany(mappedBy = "employe", fetch = FetchType.LAZY)
+    @JsonManagedReference
     private List<HistoriquePassage> historiquePassageCollection;
 }
