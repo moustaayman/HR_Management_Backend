@@ -53,7 +53,7 @@ public class DemmandeController {
     @PostMapping("/{doti}")
     //@PreAuthorize("hasAuthority('ROLE_Professeur')")
     public ResponseEntity<Demmande> demmandeUpdateProfesseur(@PathVariable Long doti,
-                                                             @RequestParam MultipartFile pieceJointe,
+                                                             @RequestParam Optional<MultipartFile> pieceJointe,
                                                              @RequestParam TypeDemmande typeDemmande,
                                                              @RequestParam(required = false) Optional<Integer> NmbrEnfs,
                                                              @RequestParam(required = false) Optional<EtatCivil> etatCivil) throws IOException {

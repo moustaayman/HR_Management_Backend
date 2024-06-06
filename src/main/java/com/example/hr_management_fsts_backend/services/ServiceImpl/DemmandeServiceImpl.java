@@ -52,7 +52,7 @@ public class DemmandeServiceImpl implements DemmandeService {
         return demmandeOptional.map(DemmandeMapper::toSingleDto).orElse(null);
     }
     @Override
-    public Demmande demmandeUpdateProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande, Optional<EtatCivil> etatCivil, Optional<Integer> nmbreEnfs) throws IOException {
+    public Demmande demmandeUpdateProfesseur(Long doti, Optional<MultipartFile> pieceJointe, TypeDemmande typeDemmande, Optional<EtatCivil> etatCivil, Optional<Integer> nmbreEnfs) throws IOException {
         Optional<Professeur> professeur = professeurRepository.findById(doti);
 
         if(professeur.isEmpty())
@@ -62,7 +62,7 @@ public class DemmandeServiceImpl implements DemmandeService {
                 .employe(professeur.get())
                 .status(Status.EN_ATTENTE)
                 .dateDemmande(new Date())
-                .pieceJointe(ImageUtils.compressImage(pieceJointe.getBytes()))
+                .pieceJointe(ImageUtils.compressImage(pieceJointe.get().getBytes()))
                 .typeDemmande(typeDemmande)
                 .build();
 
