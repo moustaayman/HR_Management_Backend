@@ -450,7 +450,7 @@ public class DemmandeServiceTest {
         Optional<Demmande> optionalDemmande = Optional.of(demmande);
         Mockito.when(demmandeRepository.findById(doti)).thenReturn(optionalDemmande);
         String justification = "accepted";
-        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti, justification);
+        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti);
 
         Assertions.assertNotNull(demmande1);
         Assertions.assertEquals(Status.ACCEPTE, demmande1.getStatus());
@@ -467,7 +467,7 @@ public class DemmandeServiceTest {
         Optional<Demmande> optionalDemmande = Optional.of(demmande);
         Mockito.when(demmandeRepository.findById(doti)).thenReturn(optionalDemmande);
         String justification = "accepted";
-        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti, justification);
+        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti);
 
         Assertions.assertNotNull(demmande1);
         Assertions.assertEquals(Status.ACCEPTE, demmande1.getStatus());
@@ -486,7 +486,7 @@ public class DemmandeServiceTest {
         Optional<Demmande> optionalDemmande = Optional.of(demmande);
         Mockito.when(demmandeRepository.findById(doti)).thenReturn(optionalDemmande);
         String justification = "accepted";
-        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti, justification);
+        Demmande demmande1 = demmandeService.accepterDemmandeUpdateProfesseur(doti);
 
         Assertions.assertNotNull(demmande1);
         Assertions.assertEquals(Status.ACCEPTE, demmande1.getStatus());
@@ -506,7 +506,7 @@ public class DemmandeServiceTest {
         Optional<Demmande> optionalDemmande = Optional.of(demmande);
         Mockito.when(demmandeRepository.findById(doti)).thenReturn(optionalDemmande);
         String justification = "rejected";
-        Demmande demmande1 = demmandeService.refuseDemmandeUpdateProfesseur(doti, TypeDemmande.updatePost, justification);
+        Demmande demmande1 = demmandeService.refuseDemmandeUpdateProfesseur(doti, justification);
 
         Assertions.assertNotNull(demmande1);
         Assertions.assertEquals(Status.REFUSE, demmande1.getStatus());

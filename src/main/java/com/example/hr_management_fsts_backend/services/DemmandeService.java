@@ -25,6 +25,6 @@ public interface DemmandeService {
     public HistoriquePassage updatePostProfesseur(Long idProfesseur);
     public HistoriquePassage updateGradeProfesseur(Long idProfesseur);
     public HistoriquePassage updateEchlonProfesseur(Long doti);
-    public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande, String justification);
-    public Demmande refuseDemmandeUpdateProfesseur(Long idDemmande, TypeDemmande typeDemmande, String justification);
+    public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande);
+    public Demmande refuseDemmandeUpdateProfesseur(Long idDemmande, String justification);
 }

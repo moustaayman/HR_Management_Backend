@@ -1,5 +1,7 @@
 package com.example.hr_management_fsts_backend.controllers;
 
+import com.example.hr_management_fsts_backend.DTOs.EmployeDto;
+import com.example.hr_management_fsts_backend.DTOs.EmployeFullDto;
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.enums.Role;
@@ -23,9 +25,8 @@ public class EmployeController {
     private EmployeService employeService;
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('SCOPE_RH')")
-    public ResponseEntity<List<Employe>> getAllEmploye() {
-        List<Employe> employes = employeService.getAllEmployes();
+    public ResponseEntity<List<EmployeFullDto>> getAllEmploye() {
+        List<EmployeFullDto> employes = employeService.getAllEmployesAsFullDto();
         return new ResponseEntity<>(employes, HttpStatus.OK);
     }
 

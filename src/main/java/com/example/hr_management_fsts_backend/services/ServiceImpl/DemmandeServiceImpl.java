@@ -55,21 +55,27 @@ public class DemmandeServiceImpl implements DemmandeService {
     public Demmande demmandeUpdateProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande, Optional<EtatCivil> etatCivil, Optional<Integer> nmbreEnfs) throws IOException {
         Optional<Professeur> professeur = professeurRepository.findById(doti);
 
-        if(professeur.isEmpty())
+        if (professeur.isEmpty()) {
             return null;
+        }
 
-        Demmande demmande = Demmande.builder()
+        Demmande.DemmandeBuilder demmandeBuilder = Demmande.builder()
                 .employe(professeur.get())
                 .status(Status.EN_ATTENTE)
                 .dateDemmande(new Date())
-                .pieceJointe(ImageUtils.compressImage(pieceJointe.getBytes()))
-                .typeDemmande(typeDemmande)
-                .build();
+                .typeDemmande(typeDemmande);
 
-        if(typeDemmande == TypeDemmande.NmbreEnfs && nmbreEnfs.isPresent())
+        if (pieceJointe != null && !pieceJointe.isEmpty()) {
+            demmandeBuilder.pieceJointe(ImageUtils.compressImage(pieceJointe.getBytes()));
+        }
+
+        Demmande demmande = demmandeBuilder.build();
+
+        if (typeDemmande == TypeDemmande.NmbreEnfs && nmbreEnfs.isPresent()) {
             demmande.setNmbreEnfts(nmbreEnfs.get());
-        else if(typeDemmande == TypeDemmande.EtatCivil && etatCivil.isPresent())
+        } else if (typeDemmande == TypeDemmande.EtatCivil && etatCivil.isPresent()) {
             demmande.setEtatCivil(etatCivil.get());
+        }
 
         demmandeRepository.save(demmande);
         return demmande;
@@ -258,14 +264,14 @@ public class DemmandeServiceImpl implements DemmandeService {
         return  historiquePassage;
     }
     @Override
-    public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande, String justification) {
+    public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande) {
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
         if(demmandeOptional.isEmpty())
             return null;
         Demmande demmande = demmandeOptional.get();
         demmande.setStatus(Status.ACCEPTE);
         demmande.setDateReponse(new Date());
-        demmande.setJustification(justification);
+
 
         if(demmande.getTypeDemmande() == TypeDemmande.updateGrade)
             this.updatePostProfesseur(demmande.getEmploye().getDoti());
@@ -290,7 +296,7 @@ public class DemmandeServiceImpl implements DemmandeService {
         return demmande;
     }
     @Override
-    public Demmande refuseDemmandeUpdateProfesseur(Long idDemmande, TypeDemmande typeDemmande, String justification){
+    public Demmande refuseDemmandeUpdateProfesseur(Long idDemmande, String justification){
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
         if(demmandeOptional.isEmpty())
             return null;
