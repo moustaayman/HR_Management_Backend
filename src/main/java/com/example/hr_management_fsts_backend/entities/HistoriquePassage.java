@@ -14,12 +14,9 @@ public class HistoriquePassage {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
-    private Post ancienPost;
-    private Post nouveauPost;
-    private Grade ancienGrade;
-    private Grade nouveauGrade;
-    private Echlon ancienEchlon;
-    private Echlon nouveauEchlon;
+    private Post Post;
+    private Grade Grade;
+    private Echlon Echlon;
     private Date dateEffect;
     @ManyToOne
     private Employe employe;

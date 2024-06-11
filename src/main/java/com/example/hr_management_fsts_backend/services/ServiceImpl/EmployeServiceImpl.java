@@ -96,6 +96,7 @@ public class EmployeServiceImpl implements EmployeService {
                 employe.getEmail(),
                 employe.getPhoneNumber(),
                 employe.getRole(),
+
                 employe.getHistoriquePassageCollection() // Vous pouvez également filtrer cette collection si nécessaire
         );
     }

@@ -29,5 +29,6 @@ public record EmployeFullDto(
         String email,
         String phoneNumber,
         Role role,
+
         List<HistoriquePassage> historiquePassageCollection
 ) {}

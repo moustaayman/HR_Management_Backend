@@ -1,5 +1,7 @@
 package com.example.hr_management_fsts_backend.services.ServiceImpl;
 
+import com.example.hr_management_fsts_backend.DTOs.EmployeFullDto;
+import com.example.hr_management_fsts_backend.DTOs.ProfesseurFullDto;
 import com.example.hr_management_fsts_backend.entities.Demmande;
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
@@ -32,13 +34,7 @@ public class ProfesseurServiceImpl implements ProfesseurService {
 
     @Override
     public List<Professeur> getAllProfesseurs() {
-        List<Professeur> professeurList = professeurRepository.findAll();
-        professeurList = professeurList.stream().map(professeur -> {
-            professeur.setPhotoProfile(ImageUtils.decompressImage(professeur.getPhotoProfile()));
-            return professeur;
-        }).collect(Collectors.toList());
-
-        return professeurList;
+        return professeurRepository.findAll();
     }
 
     public Optional<Professeur> getProfesseurById(Long id) {
@@ -60,5 +56,41 @@ public class ProfesseurServiceImpl implements ProfesseurService {
     @Override
     public void deleteProfesseur(Long id) {
         professeurRepository.deleteById(id);
+    }
+    @Override
+        public List<ProfesseurFullDto> getAllProfesseursAsFullDto() {
+        List<Professeur> professeurs = getAllProfesseurs();
+        return professeurs.stream()
+                .map(this::convertToFullDto)
+                .collect(Collectors.toList());
+    }
+    public ProfesseurFullDto convertToFullDto(Professeur professeur) {
+        return new ProfesseurFullDto(
+                professeur.getDoti(),
+                professeur.getPhotoProfile(),
+                professeur.getNom(),
+                professeur.getPrenom(),
+                professeur.getPassword(),
+                professeur.getDateNaissance(),
+                professeur.getLieuNaissance(),
+                professeur.getCin(),
+                professeur.getDateRecrutement(),
+                professeur.getExerFst(),
+                professeur.getIndice(),
+                professeur.getPost(),
+                professeur.getDateEffectPost(),
+                professeur.getEtatCivil(),
+                professeur.getGrade(),
+                professeur.getDateEffectGrade(),
+                professeur.getEchlon(),
+                professeur.getDateEffectEchlon(),
+                professeur.getSexe(),
+                professeur.getNombreEnfants(),
+                professeur.getEmail(),
+                professeur.getPhoneNumber(),
+                professeur.getRole(),
+                professeur.getDepartement(),
+                professeur.getHistoriquePassageCollection() // Vous pouvez également filtrer cette collection si nécessaire
+        );
     }
 }

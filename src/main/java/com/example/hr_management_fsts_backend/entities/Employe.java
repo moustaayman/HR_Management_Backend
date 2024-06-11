@@ -36,6 +36,7 @@ public class Employe {
     private Echlon echlon;
     private Date dateEffectEchlon;
     private Sexe sexe;
+
     private int nombreEnfants;
     @Column(unique = true)
     private String email;

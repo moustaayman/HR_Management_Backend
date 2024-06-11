@@ -122,11 +122,10 @@ public class DemmandeServiceImpl implements DemmandeService {
             return null; // il n'a pas encore completer 2 ans
 
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
-                .ancienPost(professeur1.getPost())
-                .nouveauPost(professeur1.getPost())
-                .ancienGrade(professeur1.getGrade())
-                .nouveauGrade(professeur1.getGrade())
-                .ancienEchlon(professeur1.getEchlon())
+               .Post(professeur1.getPost())
+                .Grade(professeur1.getGrade())
+                .Grade(professeur1.getGrade())
+                .Echlon(professeur1.getEchlon())
                 .dateEffect(dateActuelle)
                 .build();
 
@@ -134,23 +133,22 @@ public class DemmandeServiceImpl implements DemmandeService {
             switch (professeur1.getEchlon()) {
                 case echlonA -> {
                         professeur1.setEchlon(echlonB);
-                        historiquePassage.setNouveauEchlon(echlonB);
                 }
                 case echlonB -> {
                         professeur1.setEchlon(Echlon.echlonC);
-                        historiquePassage.setNouveauEchlon(Echlon.echlonC);
+                        historiquePassage.setEchlon(Echlon.echlonC);
                 }
                 case echlonC -> {
                         professeur1.setEchlon(Echlon.echlonD);
-                        historiquePassage.setNouveauEchlon(Echlon.echlonD);
+                        historiquePassage.setEchlon(Echlon.echlonD);
                 }
                 case echlonD -> {
                         professeur1.setEchlon(Echlon.echlonE);
-                        historiquePassage.setNouveauEchlon(Echlon.echlonE);
+                        historiquePassage.setEchlon(Echlon.echlonE);
                 }
                 case echlonE -> {
                         professeur1.setEchlon(Echlon.echlonF);
-                        historiquePassage.setNouveauEchlon(Echlon.echlonF);
+                        historiquePassage.setEchlon(Echlon.echlonF);
                 }
             }
 
@@ -182,10 +180,7 @@ public class DemmandeServiceImpl implements DemmandeService {
             return null;
 
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
-                .ancienEchlon(professeur1.getEchlon())
-                .ancienPost(professeur1.getPost())
-                .nouveauPost(professeur1.getPost())
-                .ancienGrade(professeur1.getGrade())
+                .Post(professeur1.getPost())
                 .dateEffect(dateActuelle).build();
 
         professeur1.setDateEffectGrade(dateActuelle);
@@ -193,21 +188,21 @@ public class DemmandeServiceImpl implements DemmandeService {
         switch (professeur1.getGrade()){
             case gradeA -> {
                 professeur1.setGrade(Grade.gradeB);
-                historiquePassage.setNouveauGrade(Grade.gradeB);
+                historiquePassage.setGrade(Grade.gradeB);
             }
             case gradeB -> {
                 professeur1.setGrade(Grade.gradeC);
-                historiquePassage.setNouveauGrade(Grade.gradeC);
+                historiquePassage.setGrade(Grade.gradeC);
             }
             case gradeC -> {
                 professeur1.setGrade(Grade.gradeD);
-                historiquePassage.setNouveauGrade(Grade.gradeD);
+                historiquePassage.setGrade(Grade.gradeD);
             }
         }
 
         professeur1.setEchlon(Echlon.echlonA);
         professeur1.setDateEffectEchlon(dateActuelle);
-        historiquePassage.setNouveauEchlon(Echlon.echlonA);
+        historiquePassage.setEchlon(Echlon.echlonA);
         professeurRepository.save(professeur1);
         historiquePassageRepository.save(historiquePassage);
 
@@ -234,11 +229,8 @@ public class DemmandeServiceImpl implements DemmandeService {
             return null;
 
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
-                .ancienEchlon(professeur1.getEchlon())
-                .nouveauEchlon(Echlon.echlonA)
-                .ancienGrade(professeur1.getGrade())
-                .nouveauGrade(Grade.gradeA)
-                .ancienPost(professeur1.getPost())
+                .Echlon(Echlon.echlonA)
+                .Grade(Grade.gradeA)
                 .dateEffect(dateActuelle).build();
 
         professeur1.setGrade(Grade.gradeA);
@@ -250,11 +242,11 @@ public class DemmandeServiceImpl implements DemmandeService {
         switch (professeur1.getPost()){
             case PA -> {
                 professeur1.setPost(Post.PH);
-                historiquePassage.setNouveauPost(Post.PH);
+                historiquePassage.setPost(Post.PH);
             }
             case PH -> {
                 professeur1.setPost(Post.PES);
-                historiquePassage.setNouveauPost(Post.PES);
+                historiquePassage.setPost(Post.PES);
             }
         }
 
