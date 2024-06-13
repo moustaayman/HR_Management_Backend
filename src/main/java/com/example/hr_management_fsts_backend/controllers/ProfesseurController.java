@@ -4,6 +4,7 @@ import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.services.ProfesseurService;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,5 +50,14 @@ public class ProfesseurController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportTable() throws IOException {
+        byte[] excelBytes = professeurService.exportProfesseurs();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.add("Content-Disposition", "attachment; filename=professeurs.xlsx");
+
+        return new ResponseEntity<>(excelBytes, headers, HttpStatus.OK);
+    }
 
 }

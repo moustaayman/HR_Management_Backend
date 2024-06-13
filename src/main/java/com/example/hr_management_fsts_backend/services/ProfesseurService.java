@@ -16,4 +16,5 @@ public interface ProfesseurService {
     public Optional<Professeur> getProfesseurById(Long id);
     public Optional<Professeur> saveProfesseur(Professeur professeur, MultipartFile photoPofile) throws IOException;
     public void deleteProfesseur(Long id);
+    public byte[] exportProfesseurs() throws IOException;
 }
