@@ -6,14 +6,18 @@ import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.enums.Role;
 import com.example.hr_management_fsts_backend.services.ServiceImpl.UserServiceImpl;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -29,18 +33,31 @@ public class SecurityController {
     private JwtEncoder jwtEncoder;
     private UserServiceImpl userService;
     private PasswordEncoder passwordEncoder;
-
+    @GetMapping("/profile")
+    public Authentication authentication(Authentication authentication){
+        return authentication;
+    }
     @PostMapping("/login")
-    public Map<String, String> login(@RequestBody UserLoginRequest userLoginRequest){
-        Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userLoginRequest.email(), userLoginRequest.password()));
+    public ResponseEntity<Map<String, String>> login(@RequestBody UserLoginRequest userLoginRequest){
+        Authentication authentication;
+        try{
+            authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userLoginRequest.email(), userLoginRequest.password()));
+        }catch (AuthenticationException e){
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid credentials"));
+
+        }
         if(!authentication.isAuthenticated())
-            return null;
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid credentials"));;
+
+        Employe user = userService.getEmployeByEmail(userLoginRequest.email());
 
         Instant instant = Instant.now();
         String scope = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.joining(" "));
         JwtClaimsSet jwtClaimsSet = JwtClaimsSet.builder()
-                .issuedAt(instant.plus(10, ChronoUnit.MINUTES))
+                .issuedAt(instant)
+                .expiresAt(instant.plus(10, ChronoUnit.MINUTES))
                 .subject(userLoginRequest.email())
+                .claim("doti", user.getDoti())
                 .claim("scope", scope)
                 .build();
 
@@ -49,13 +66,13 @@ public class SecurityController {
                 jwtClaimsSet
         );
         String jwt = jwtEncoder.encode(jwtEncoderParameters).getTokenValue();
-        return Map.of("accessToken", jwt);
+
+        return ResponseEntity.ok(Map.of("accessToken", jwt));
     }
 
     @PostMapping("/signupProfesseur")
-    public Map<String, String> signup(@RequestBody Professeur professeurRegisterRequest){
+    public ResponseEntity<Map<String, String>> signup(@RequestBody Professeur professeurRegisterRequest){
 
-        System.out.println("hhh");
         if(!professeurRegisterRequest.getRole().equals(Role.Professeur))
             return null;
 
@@ -68,8 +85,10 @@ public class SecurityController {
             Instant instant = Instant.now();
 
             JwtClaimsSet jwtClaimsSet = JwtClaimsSet.builder()
-                    .issuedAt(instant.plus(10, ChronoUnit.MINUTES))
+                    .issuedAt(instant)
+                    .expiresAt(instant.plus(10, ChronoUnit.MINUTES))
                     .subject(user1.getEmail())
+                    .claim("doti", user.getDoti())
                     .claim("scope", user1.getRole())
                     .build();
 
@@ -78,12 +97,12 @@ public class SecurityController {
                     jwtClaimsSet
             );
             String jwt = jwtEncoder.encode(jwtEncoderParameters).getTokenValue();
-            return Map.of("accessToken", jwt);
+            return ResponseEntity.ok(Map.of("jwt", jwt));
         }
-        return Map.of("accessToken", null);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
     }
     @PostMapping("/signupRH")
-    public Map<String, String> signupRH(@RequestBody Employe employe){
+    public ResponseEntity<Map<String, String>> signupRH(@RequestBody Employe employe){
 
         if(!employe.getRole().equals(Role.RH))
             return null;
@@ -96,8 +115,10 @@ public class SecurityController {
             Instant instant = Instant.now();
 
             JwtClaimsSet jwtClaimsSet = JwtClaimsSet.builder()
-                    .issuedAt(instant.plus(10, ChronoUnit.MINUTES))
+                    .issuedAt(instant)
+                    .expiresAt(instant.plus(10, ChronoUnit.MINUTES))
                     .subject(user1.getEmail())
+                    .claim("doti", user.getDoti())
                     .claim("scope", user1.getRole())
                     .build();
 
@@ -106,8 +127,8 @@ public class SecurityController {
                     jwtClaimsSet
             );
             String jwt = jwtEncoder.encode(jwtEncoderParameters).getTokenValue();
-            return Map.of("accessToken", jwt);
+            return ResponseEntity.ok(Map.of("jwt", jwt));
         }
-        return Map.of("accessToken", null);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
     }
 }

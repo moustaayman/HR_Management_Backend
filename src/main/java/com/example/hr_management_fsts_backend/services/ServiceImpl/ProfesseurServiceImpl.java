@@ -1,13 +1,6 @@
 package com.example.hr_management_fsts_backend.services.ServiceImpl;
 
-<<<<<<< HEAD
-=======
-import com.example.hr_management_fsts_backend.DTOs.EmployeFullDto;
 import com.example.hr_management_fsts_backend.DTOs.ProfesseurFullDto;
-import com.example.hr_management_fsts_backend.entities.Demmande;
-import com.example.hr_management_fsts_backend.entities.Employe;
-import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
->>>>>>> 3a1d7c712f3cfef50e3c17152693e4e79ac4f4de
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.repositories.ProfesseurRepository;
 import com.example.hr_management_fsts_backend.services.ProfesseurService;
@@ -54,7 +47,6 @@ public class ProfesseurServiceImpl implements ProfesseurService {
     public void deleteProfesseur(Long id) {
         professeurRepository.deleteById(id);
     }
-<<<<<<< HEAD
 
     @Override
     public byte[] exportProfesseurs() throws IOException {
@@ -89,13 +81,13 @@ public class ProfesseurServiceImpl implements ProfesseurService {
                 return outputStream.toByteArray();
             }
         }
-=======
+    }
     @Override
-        public List<ProfesseurFullDto> getAllProfesseursAsFullDto() {
-        List<Professeur> professeurs = getAllProfesseurs();
-        return professeurs.stream()
-                .map(this::convertToFullDto)
-                .collect(Collectors.toList());
+    public List<ProfesseurFullDto> getAllProfesseursAsFullDto() {
+    List<Professeur> professeurs = getAllProfesseurs();
+    return professeurs.stream()
+            .map(this::convertToFullDto)
+            .collect(Collectors.toList());
     }
     public ProfesseurFullDto convertToFullDto(Professeur professeur) {
         return new ProfesseurFullDto(
@@ -125,6 +117,5 @@ public class ProfesseurServiceImpl implements ProfesseurService {
                 professeur.getDepartement(),
                 professeur.getHistoriquePassageCollection() // Vous pouvez également filtrer cette collection si nécessaire
         );
->>>>>>> 3a1d7c712f3cfef50e3c17152693e4e79ac4f4de
     }
 }

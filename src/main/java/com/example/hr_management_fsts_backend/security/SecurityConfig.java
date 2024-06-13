@@ -14,6 +14,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -22,6 +23,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import javax.crypto.spec.SecretKeySpec;
 
@@ -48,10 +50,8 @@ public class SecurityConfig {
         return httpSecurity
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf->csrf.disable())
-             //   .authorizeHttpRequests(ar -> ar.requestMatchers("/auth/**").authenticated())
-                .authorizeHttpRequests(ar -> ar.requestMatchers("/**").permitAll())
-                .authorizeHttpRequests(ar -> ar.requestMatchers("/api/**").permitAll())
-                .authorizeHttpRequests(ar -> ar.requestMatchers("/api/v1/auth").permitAll())
+                .authorizeHttpRequests(ar -> ar.requestMatchers("/api/v1/auth/**").permitAll())
+                .authorizeHttpRequests(ar -> ar.requestMatchers("/api/v1/**").authenticated())
                 .oauth2ResourceServer(oa->oa.jwt(Customizer.withDefaults()))
                 .build();
     }
