@@ -23,7 +23,7 @@ public class FonctionnaireController {
         return ResponseEntity.ok(fonctionnaires);
     }*/
 
-    @GetMapping("/{id}")
+    //@GetMapping("/{id}")
     public ResponseEntity<Fonctionnaire> getFonctionnaireById(@PathVariable Long id) {
         Optional<Fonctionnaire> fonctionnaire = fonctionnaireService.getFonctionnaireById(id);
         return fonctionnaire.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
