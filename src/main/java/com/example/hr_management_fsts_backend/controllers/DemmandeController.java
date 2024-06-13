@@ -1,12 +1,16 @@
 package com.example.hr_management_fsts_backend.controllers;
 
 import com.example.hr_management_fsts_backend.DTOs.AllDemmandeDto;
+import com.example.hr_management_fsts_backend.DTOs.DemmandeCreationDto;
 import com.example.hr_management_fsts_backend.DTOs.SingleDemmandeDto;
 import com.example.hr_management_fsts_backend.entities.Demmande;
+import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
 import com.example.hr_management_fsts_backend.enums.EtatCivil;
+import com.example.hr_management_fsts_backend.enums.Status;
 import com.example.hr_management_fsts_backend.enums.TypeDemmande;
 import com.example.hr_management_fsts_backend.repositories.DemmandeRepository;
+import com.example.hr_management_fsts_backend.repositories.EmployeRepository;
 import com.example.hr_management_fsts_backend.services.DemmandeService;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +21,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import com.example.hr_management_fsts_backend.mappers.DemmandeMapper;
 
 @RestController
 @RequestMapping("/api/v1/demmandes")
@@ -29,6 +35,8 @@ public class DemmandeController {
     private DemmandeService demmandeService;
     @Autowired
     private DemmandeRepository demmandeRepository;
+    @Autowired
+    private EmployeRepository employeRepository;
 
     @GetMapping
     //@PreAuthorize("hasAuthority('SCOPE_RH')")
@@ -53,13 +61,14 @@ public class DemmandeController {
     @PostMapping("/{doti}")
     //@PreAuthorize("hasAuthority('ROLE_Professeur')")
     public ResponseEntity<Demmande> demmandeUpdateProfesseur(@PathVariable Long doti,
-                                                             @RequestParam(required = false) Optional<MultipartFile> pieceJointe,
+                                                             @RequestParam(required = false)  MultipartFile pieceJointe,
                                                              @RequestParam TypeDemmande typeDemmande,
                                                              @RequestParam(required = false) Optional<Integer> NmbrEnfs,
                                                              @RequestParam(required = false) Optional<EtatCivil> etatCivil) throws IOException {
         Demmande updatedDemmande = demmandeService.demmandeUpdateProfesseur(doti, pieceJointe, typeDemmande, etatCivil, NmbrEnfs);
         return new ResponseEntity<>(updatedDemmande, HttpStatus.OK);
     }
+
 
     @PostMapping("/rappelerProfUpdateGradePost/{doti}")
     //@PreAuthorize("hasAuthority('SCOPE_RH')")
@@ -91,18 +100,16 @@ public class DemmandeController {
 
     @PostMapping("/accepterDemmandeUpdateProfesseur/{idDemmande}")
     //@PreAuthorize("hasAuthority('SCOPE_RH')")
-    public ResponseEntity<Demmande> accepterDemmandeUpdateProfesseur(@PathVariable Long idDemmande,
-                                                                     @RequestBody String justification) {
-        Demmande demmande = demmandeService.accepterDemmandeUpdateProfesseur(idDemmande, justification);
+    public ResponseEntity<Demmande> accepterDemmandeUpdateProfesseur(@PathVariable Long idDemmande) {
+        Demmande demmande = demmandeService.accepterDemmandeUpdateProfesseur(idDemmande);
         return new ResponseEntity<>(demmande, HttpStatus.OK);
     }
 
     @PostMapping("/refuseDemmandeUpdateProfesseur/{idDemmande}")
     //@PreAuthorize("hasAuthority('SCOPE_RH')")
     public ResponseEntity<Demmande> refuseDemmandeUpdateProfesseur(@PathVariable Long idDemmande,
-                                                                   @RequestParam("typeDemmande") TypeDemmande typeDemmande,
-                                                                   @RequestParam("justification") String justification) {
-        Demmande demmande = demmandeService.refuseDemmandeUpdateProfesseur(idDemmande, typeDemmande, justification);
+                                                                   @RequestBody String justification) {
+        Demmande demmande = demmandeService.refuseDemmandeUpdateProfesseur(idDemmande, justification);
         return new ResponseEntity<>(demmande, HttpStatus.OK);
     }
     @DeleteMapping("/delete/{idDemmande}")
@@ -116,6 +123,8 @@ public class DemmandeController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
+
+
 
 
 

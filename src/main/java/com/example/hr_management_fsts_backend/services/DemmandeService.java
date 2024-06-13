@@ -20,11 +20,11 @@ public interface DemmandeService {
     public List<AllDemmandeDto> listDemmandeByDotiEmployee(Long doti);
     // single demmande of an employee
     public SingleDemmandeDto singleDemmande(Long doti);
-    public Demmande demmandeUpdateProfesseur(Long doti, Optional<MultipartFile> pieceJointe, TypeDemmande typeDemmande, Optional<EtatCivil> etatCivil, Optional<Integer> nmbreEnfs) throws IOException;
+    Demmande demmandeUpdateProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande, Optional<EtatCivil> etatCivil, Optional<Integer> nmbreEnfs) throws IOException;
     public void rappelerProfUpdateGradePost(Long doti, TypeDemmande typeDemmande);
     public HistoriquePassage updatePostProfesseur(Long idProfesseur);
     public HistoriquePassage updateGradeProfesseur(Long idProfesseur);
     public HistoriquePassage updateEchlonProfesseur(Long doti);
-    public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande, String justification);
-    public Demmande refuseDemmandeUpdateProfesseur(Long idDemmande, TypeDemmande typeDemmande, String justification);
+    public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande);
+    public Demmande refuseDemmandeUpdateProfesseur(Long idDemmande, String justification);
 }

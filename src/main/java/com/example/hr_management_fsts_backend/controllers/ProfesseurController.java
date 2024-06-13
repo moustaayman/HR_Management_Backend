@@ -1,5 +1,6 @@
 package com.example.hr_management_fsts_backend.controllers;
 
+import com.example.hr_management_fsts_backend.DTOs.ProfesseurFullDto;
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.services.ProfesseurService;
@@ -23,10 +24,9 @@ public class ProfesseurController {
     private final ProfesseurService professeurService;
 
     @GetMapping
-    @PreAuthorize("hasAuthority('SCOPE_RH')")
-    public ResponseEntity<List<Professeur>> getAllProfesseurs() {
-        List<Professeur> professeurs = professeurService.getAllProfesseurs();
-        return ResponseEntity.ok(professeurs);
+    public ResponseEntity<List<ProfesseurFullDto>> getAllProfesseurs() {
+        List<ProfesseurFullDto> professeurs = professeurService.getAllProfesseursAsFullDto();
+        return new ResponseEntity<>(professeurs, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
