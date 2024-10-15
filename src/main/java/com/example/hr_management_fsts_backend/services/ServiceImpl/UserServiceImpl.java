@@ -5,6 +5,7 @@ import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.repositories.EmployeRepository;
 import com.example.hr_management_fsts_backend.services.UserService;
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -26,5 +27,15 @@ public class UserServiceImpl implements UserService{
         Optional<Employe> employe = employeRepository.findByEmail(email);
         Employe employe1 = employe.orElseThrow();
         return employe1;
+    }
+    @Override
+    public void saveRefreshToken(String email, String refreshToken) {
+        Employe user = employeRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        user.setRefreshToken(refreshToken);
+        employeRepository.save(user);
+    }
+    @Override
+    public boolean isValidRefreshToken(String refreshToken) {
+        return employeRepository.findByRefreshToken(refreshToken).isPresent();
     }
 }

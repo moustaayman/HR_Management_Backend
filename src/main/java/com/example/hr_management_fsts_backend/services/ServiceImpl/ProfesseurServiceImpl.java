@@ -86,11 +86,11 @@ public class ProfesseurServiceImpl implements ProfesseurService {
     }
 
     @Override
-        public List<ProfesseurFullDto> getAllProfesseursAsFullDto() {
-        List<Professeur> professeurs = getAllProfesseurs();
-        return professeurs.stream()
-                .map(this::convertToFullDto)
-                .collect(Collectors.toList());
+    public List<ProfesseurFullDto> getAllProfesseursAsFullDto() {
+    List<Professeur> professeurs = getAllProfesseurs();
+    return professeurs.stream()
+            .map(this::convertToFullDto)
+            .collect(Collectors.toList());
     }
     public ProfesseurFullDto convertToFullDto(Professeur professeur) {
         return new ProfesseurFullDto(

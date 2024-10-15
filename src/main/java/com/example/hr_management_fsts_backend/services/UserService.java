@@ -8,4 +8,6 @@ public interface UserService {
     public Employe addEmploye(Employe employe);
     public Employe getUserByDoti(Long doti);
     public Employe getEmployeByEmail(String email);
+    public void saveRefreshToken(String email, String refreshToken);
+    public boolean isValidRefreshToken(String refreshToken);
 }
