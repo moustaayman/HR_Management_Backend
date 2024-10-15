@@ -16,10 +16,7 @@ import java.util.Date;
 @SpringBootApplication
 public class HrManagementFstsBackendApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(HrManagementFstsBackendApplication.class, args);
-    }
-//    oussama branch test inital commit
+
     @Bean
     public CommandLineRunner commandLineRunner(ProfesseurService professeurService, FonctionnaireService fonctionnaireService){
         return args -> {
