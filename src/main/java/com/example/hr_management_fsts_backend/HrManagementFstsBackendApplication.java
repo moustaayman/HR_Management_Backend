@@ -20,7 +20,7 @@ public class HrManagementFstsBackendApplication {
         SpringApplication.run(HrManagementFstsBackendApplication.class, args);
     }
 
-    @Bean
+//    @Bean
     public CommandLineRunner commandLineRunner(ProfesseurService professeurService, FonctionnaireService fonctionnaireService){
         return args -> {
             Professeur professeur = new Professeur();

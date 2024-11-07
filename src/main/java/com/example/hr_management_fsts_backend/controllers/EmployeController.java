@@ -39,7 +39,7 @@ public class EmployeController {
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
     @GetMapping("/findByEmail/{email}")
-    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
+    //@PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     public ResponseEntity<Employe> findByEmail(@PathVariable String email) {
         Optional<Employe> employe = employeService.getEmployeByEmail(email);
 
