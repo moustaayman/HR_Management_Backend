@@ -33,18 +33,14 @@ public class EmployeController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     public ResponseEntity<Employe> getEmployeById(@PathVariable Long id) {
-        Optional<Employe> employe = employeService.getEmployeById(id);
-
-        return employe.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
-                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        Employe employe = employeService.getEmployeById(id);
+        return new ResponseEntity<>(employe, HttpStatus.OK);
     }
     @GetMapping("/findByEmail/{email}")
     //@PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     public ResponseEntity<Employe> findByEmail(@PathVariable String email) {
-        Optional<Employe> employe = employeService.getEmployeByEmail(email);
-
-        return employe.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
-                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        Employe employe = employeService.getEmployeByEmail(email);
+        return new ResponseEntity<>(employe, HttpStatus.OK);
     }
 
     //@PutMapping("/updateEmail/{doti}")
