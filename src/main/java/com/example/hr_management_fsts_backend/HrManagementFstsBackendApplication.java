@@ -17,7 +17,7 @@ import java.util.Date;
 public class HrManagementFstsBackendApplication {
 
 
-    @Bean
+//    @Bean
     public CommandLineRunner commandLineRunner(ProfesseurService professeurService, FonctionnaireService fonctionnaireService){
         return args -> {
             Professeur professeur = new Professeur();
