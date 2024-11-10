@@ -72,11 +72,11 @@ public class FonctionnaireServiceTest {
         Mockito.when(fonctionnaireRepository.findById(id)).thenReturn(Optional.of(fonctionnaire));
 
         // Act
-        Optional<Fonctionnaire> result = fonctionnaireService.getFonctionnaireById(id);
+        Fonctionnaire result = fonctionnaireService.getFonctionnaireById(id);
 
         // Assert
-        Assertions.assertTrue(result.isPresent());
-        Assertions.assertEquals(fonctionnaire, result.get());
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(fonctionnaire, result);
         //verify(fonctionnaireRepository, times(1)).findById(id);
     }
 
