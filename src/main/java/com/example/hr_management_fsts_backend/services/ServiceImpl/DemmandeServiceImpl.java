@@ -6,6 +6,7 @@ import com.example.hr_management_fsts_backend.entities.Demmande;
 import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.enums.*;
+import com.example.hr_management_fsts_backend.errors.CustomException;
 import com.example.hr_management_fsts_backend.mappers.DemmandeMapper;
 import com.example.hr_management_fsts_backend.repositories.DemmandeRepository;
 import com.example.hr_management_fsts_backend.repositories.HistoriquePassageRepository;
@@ -13,6 +14,7 @@ import com.example.hr_management_fsts_backend.repositories.ProfesseurRepository;
 import com.example.hr_management_fsts_backend.services.DemmandeService;
 import com.example.hr_management_fsts_backend.utils.ImageUtils;
 import lombok.AllArgsConstructor;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -36,27 +38,32 @@ public class DemmandeServiceImpl implements DemmandeService {
     public List<AllDemmandeDto> listDemmande() {
         List<Demmande> demmandeList = demmandeRepository.findAll();
 
+        if (demmandeList.isEmpty()) {
+            throw new CustomException.NotFoundException("Aucune demande trouvée");
+        }
 
         return DemmandeMapper.toDtoList(demmandeList);
     }
     @Override
     public List<AllDemmandeDto> listDemmandeByDotiEmployee(Long doti) {
         List <Demmande> demmandeList = demmandeRepository.findByEmployeDoti(doti);
-        if(demmandeList.isEmpty())
-            return null;
+
+        if (demmandeList.isEmpty()) {
+            throw new CustomException.NotFoundException("Aucune demande trouvée pour cet employé");
+        }
 
         return DemmandeMapper.toDtoList(demmandeList);
     }
     public SingleDemmandeDto singleDemmande(Long doti){
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(doti);
-        return demmandeOptional.map(DemmandeMapper::toSingleDto).orElse(null);
+        return demmandeOptional.map(DemmandeMapper::toSingleDto).orElseThrow(() -> new CustomException.NotFoundException("Demande non trouvée pour cet employé."));
     }
     @Override
     public Demmande demmandeUpdateProfesseur(Long doti, MultipartFile pieceJointe, TypeDemmande typeDemmande, Optional<EtatCivil> etatCivil, Optional<Integer> nmbreEnfs) throws IOException {
         Optional<Professeur> professeur = professeurRepository.findById(doti);
 
         if (professeur.isEmpty()) {
-            return null;
+            throw new CustomException.NotFoundException("Professeur non trouvé");
         }
 
         Demmande.DemmandeBuilder demmandeBuilder = Demmande.builder()
@@ -83,13 +90,16 @@ public class DemmandeServiceImpl implements DemmandeService {
     @Override
     public void rappelerProfUpdateGradePost(Long doti, TypeDemmande typeDemmande) {
         Optional<Professeur> professeur = professeurRepository.findById(doti);
-        if(professeur.isEmpty())
-            return;
+        if (professeur.isEmpty()) {
+            throw new CustomException.NotFoundException("Professeur non trouvé");
+        }
+
         Professeur professeur1 = professeur.get();
 
         SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
         simpleMailMessage.setFrom("dou.elfiqar.fst@uhp.ac.ma");
         simpleMailMessage.setTo(professeur1.getEmail());
+
         if(typeDemmande == TypeDemmande.updateGrade)
             simpleMailMessage.setText("Update Grade");
         else if(typeDemmande == TypeDemmande.updatePost)
@@ -97,29 +107,34 @@ public class DemmandeServiceImpl implements DemmandeService {
 
         simpleMailMessage.setSubject("Test Mail For HR App");
 
-        mailSender.send(simpleMailMessage);
+        try {
+            mailSender.send(simpleMailMessage);
+        } catch (MailException e) {
+            throw new CustomException.BadRequestException("Une erreur est survenue lors de l'envoi du mail: " + e.getMessage());
+        }
     }
     @Override
     public HistoriquePassage updateEchlonProfesseur(Long doti) {
         Optional<Professeur> professeur = professeurRepository.findById(doti);
 
-        if(professeur.isEmpty())
-            return null;
+        if (professeur.isEmpty()) {
+            throw new CustomException.NotFoundException("Professeur non trouvé");
+        }
 
         Professeur professeur1 = professeur.get();
         // sortir si on est dans le gradeA/B/D et en plus on est echlonD
-        // j'ai pas ajouter gradeC car la ou il a le difference
+        // j'ai pas ajouter gradeC car la ou il a la difference
         if((professeur1.getGrade() == Grade.gradeA || professeur1.getGrade() == Grade.gradeB || professeur1.getGrade() == Grade.gradeD) && professeur1.getEchlon() == Echlon.echlonD)
-            return null;
+            throw new CustomException.BadRequestException("Le professeur est déjà au dernier échelon de ce grade");
         if(professeur1.getGrade() == Grade.gradeC && professeur1.getEchlon() == Echlon.echlonF)
-            return null;
+            throw new CustomException.BadRequestException("Le professeur ne peut pas être promu plus loin en grade C avec l'échelon F");
 
         Date dateActuelle = new Date();
         Date dateRecrutement = professeur1.getDateEffectEchlon();
         long differenceEnMillis = dateActuelle.getTime() - dateRecrutement.getTime();
         long differenceEnJours = differenceEnMillis / (1000 * 60 * 60 * 24);
         if(differenceEnJours < 730)
-            return null; // il n'a pas encore completer 2 ans
+            throw new CustomException.BadRequestException("Le professeur n'a pas encore complété 2 ans à l'échelon actuel");
 
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
                .Post(professeur1.getPost())
@@ -158,26 +173,27 @@ public class DemmandeServiceImpl implements DemmandeService {
     }
     @Override
     public HistoriquePassage updateGradeProfesseur(Long idProfesseur){
-
         Optional<Professeur> professeur = professeurRepository.findById(idProfesseur);
-        if(professeur.isEmpty())
-            return null;
+
+        if (professeur.isEmpty()) {
+            throw new CustomException.NotFoundException("Professeur non trouvé");
+        }
 
         Professeur professeur1 = professeur.get();
 
         if((professeur1.getPost() == Post.PH || professeur1.getPost() == Post.PES) && professeur1.getGrade() == Grade.gradeC )
-            return null;
+            throw new CustomException.BadRequestException("Le professeur ne peut pas passer au grade suivant avec le poste PH ou PES et le grade C");
 
         if(professeur1.getPost() == Post.PA && professeur1.getGrade() == Grade.gradeD)
-            return null;
+            throw new CustomException.BadRequestException("Le professeur ne peut pas passer au grade suivant avec le poste PA et le grade D");
 
         Date dateActuelle = new Date();
         Date dateRecrutement = professeur1.getDateEffectGrade();
         long differenceEnMillis = dateActuelle.getTime() - dateRecrutement.getTime();
         long differenceEnJours = differenceEnMillis / (1000 * 60 * 60 * 24);
 
-        if(differenceEnJours < 2190) // less than 6 years
-            return null;
+        if(differenceEnJours < 2190) // moins de 6 ans
+            throw new CustomException.BadRequestException("Le professeur n'a pas encore complété 6 ans dans ce grade");
 
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
                 .Post(professeur1.getPost())
@@ -212,21 +228,23 @@ public class DemmandeServiceImpl implements DemmandeService {
     public HistoriquePassage updatePostProfesseur(Long idProfesseur){
 
         Optional<Professeur> professeur = professeurRepository.findById(idProfesseur);
-        if(professeur.isEmpty())
-            return null;
+
+        if (professeur.isEmpty()) {
+            throw new CustomException.NotFoundException("Professeur non trouvé");
+        }
 
         Professeur professeur1 = professeur.get();
 
         if(professeur1.getPost() == Post.PES)
-            return null;
+            throw new CustomException.BadRequestException("Le professeur a déjà le poste PES, pas de changement possible");
 
         Date dateActuelle = new Date();
         Date dateRecrutement = professeur1.getDateEffectPost();
         long differenceEnMillis = dateActuelle.getTime() - dateRecrutement.getTime();
         long differenceEnJours = differenceEnMillis / (1000 * 60 * 60 * 24);
 
-        if(differenceEnJours < 2190) // less than 6 years
-            return null;
+        if(differenceEnJours < 2190) // moins de 6 ans
+            throw new CustomException.BadRequestException("Le professeur n'a pas encore complété 6 ans dans ce poste");
 
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
                 .Echlon(Echlon.echlonA)
@@ -258,12 +276,13 @@ public class DemmandeServiceImpl implements DemmandeService {
     @Override
     public Demmande accepterDemmandeUpdateProfesseur(Long idDemmande) {
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
-        if(demmandeOptional.isEmpty())
-            return null;
+        if (demmandeOptional.isEmpty()) {
+            throw new CustomException.NotFoundException("Demande non trouvée");
+        }
+
         Demmande demmande = demmandeOptional.get();
         demmande.setStatus(Status.ACCEPTE);
         demmande.setDateReponse(new Date());
-
 
         if(demmande.getTypeDemmande() == TypeDemmande.updateGrade)
             this.updatePostProfesseur(demmande.getEmploye().getDoti());
@@ -272,13 +291,15 @@ public class DemmandeServiceImpl implements DemmandeService {
         else{
             Optional<Professeur> professeurOptional = professeurRepository.findById(demmande.getEmploye().getDoti());
             if(professeurOptional.isEmpty())
-                return null;
+                throw new CustomException.NotFoundException("Professeur non trouvé");
 
             Professeur professeur = professeurOptional.get();
             if(demmande.getTypeDemmande() == TypeDemmande.NmbreEnfs){
                 professeur.setNombreEnfants(demmande.getNmbreEnfts());
             } else if (demmande.getTypeDemmande() == TypeDemmande.EtatCivil) {
                 professeur.setEtatCivil(demmande.getEtatCivil());
+            } else {
+                throw new CustomException.BadRequestException("Type de demande inconnu");
             }
             professeurRepository.save(professeur);
         }
@@ -290,8 +311,9 @@ public class DemmandeServiceImpl implements DemmandeService {
     @Override
     public Demmande refuseDemmandeUpdateProfesseur(Long idDemmande, String justification){
         Optional<Demmande> demmandeOptional = demmandeRepository.findById(idDemmande);
-        if(demmandeOptional.isEmpty())
-            return null;
+        if (demmandeOptional.isEmpty()) {
+            throw new CustomException.NotFoundException("Demande non trouvée");
+        }
 
         Demmande demmande = demmandeOptional.get();
         demmande.setStatus(Status.REFUSE);
