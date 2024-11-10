@@ -12,10 +12,10 @@ import java.util.Optional;
 
 public interface EmployeService {
     public List<Employe> getAllEmployes();
-    Optional<Employe> getEmployeById(Long id);
+    Employe getEmployeById(Long id);
     public Employe updateEmail(Long doti, String newEmail);
     public Employe updatePhoneNumber(Long doti, String newPhoneNumber);
-    public Optional<Employe> getEmployeByEmail(String email);
+    public Employe getEmployeByEmail(String email);
     public List<EmployeDto> getAllEmployesAsDto();
     public EmployeFullDto convertToFullDto(Employe employe);
     public List<EmployeFullDto> getAllEmployesAsFullDto();
