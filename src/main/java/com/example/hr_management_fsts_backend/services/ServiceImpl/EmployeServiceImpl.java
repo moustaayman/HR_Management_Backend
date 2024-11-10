@@ -3,6 +3,7 @@ package com.example.hr_management_fsts_backend.services.ServiceImpl;
 import com.example.hr_management_fsts_backend.DTOs.EmployeDto;
 import com.example.hr_management_fsts_backend.DTOs.EmployeFullDto;
 import com.example.hr_management_fsts_backend.entities.Employe;
+import com.example.hr_management_fsts_backend.errors.CustomException;
 import com.example.hr_management_fsts_backend.repositories.EmployeRepository;
 import com.example.hr_management_fsts_backend.services.EmployeService;
 import lombok.AllArgsConstructor;
@@ -20,17 +21,23 @@ public class EmployeServiceImpl implements EmployeService {
 
     @Override
     public List<Employe> getAllEmployes() {
-        return employeRepository.findAll();
+        List<Employe> employes = employeRepository.findAll();
+        if (employes.isEmpty()) {
+            throw new CustomException.NotFoundException("Aucun employé trouvé");
+        }
+        return employes;
     }
 
     @Override
-    public Optional<Employe> getEmployeById(Long id) {
-        return employeRepository.findById(id);
+    public Employe getEmployeById(Long id) {
+        return employeRepository.findById(id)
+                .orElseThrow(() -> new CustomException.NotFoundException("Employé non trouvé"));
     }
 
     @Override
-    public Optional<Employe> getEmployeByEmail(String email) {
-        return employeRepository.findByEmail(email);
+    public Employe getEmployeByEmail(String email) {
+        return employeRepository.findByEmail(email)
+                .orElseThrow(() -> new CustomException.NotFoundException("Employé non trouvé"));
     }
 
     @Override
@@ -40,21 +47,23 @@ public class EmployeServiceImpl implements EmployeService {
 
     @Override
     public Employe updatePhoneNumber(Long doti, String newPhoneNumber) {
-        Optional<Employe> employeOptional = employeRepository.findById(doti);
-        if (employeOptional.isEmpty())
-            return null;
+        Employe employe = employeRepository.findById(doti)
+                .orElseThrow(() -> new CustomException.NotFoundException("Employé non trouvé"));
 
-        Employe employe = employeOptional.get();
         employe.setPhoneNumber(newPhoneNumber);
         employeRepository.save(employe);
         return employe;
     }
 
     public List<EmployeDto> getAllEmployesAsDto() {
-        List<Employe> employes = getAllEmployes();
-        return employes.stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
+        try {
+            List<Employe> employes = getAllEmployes();
+            return employes.stream()
+                    .map(this::convertToDto)
+                    .collect(Collectors.toList());
+        } catch (Exception ex) {
+            throw new CustomException.BadRequestException("Échec de la récupération des données des employés");
+        }
     }
 
     private EmployeDto convertToDto(Employe employe) {
