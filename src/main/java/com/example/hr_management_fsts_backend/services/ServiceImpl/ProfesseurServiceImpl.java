@@ -3,6 +3,7 @@ package com.example.hr_management_fsts_backend.services.ServiceImpl;
 
 import com.example.hr_management_fsts_backend.DTOs.ProfesseurFullDto;
 import com.example.hr_management_fsts_backend.entities.Professeur;
+import com.example.hr_management_fsts_backend.errors.CustomException;
 import com.example.hr_management_fsts_backend.repositories.ProfesseurRepository;
 import com.example.hr_management_fsts_backend.services.ProfesseurService;
 import com.example.hr_management_fsts_backend.utils.ImageUtils;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -28,20 +28,22 @@ public class ProfesseurServiceImpl implements ProfesseurService {
         return professeurRepository.findAll();
     }
 
-    public Optional<Professeur> getProfesseurById(Long id) {
-        Professeur professeur = professeurRepository.findById(id).orElseThrow();
+    public Professeur getProfesseurById(Long id) {
+        Professeur professeur = professeurRepository.findById(id).orElseThrow(
+                () -> new CustomException.NotFoundException("Professeur non trouvé")
+        );
         professeur.setPhotoProfile(ImageUtils.decompressImage(professeur.getPhotoProfile()));
-        return professeurRepository.findById(id);
+        return professeur;
     }
 
     @Override
-    public Optional<Professeur> saveProfesseur(Professeur professeur, MultipartFile photoPofile) throws IOException{
+    public Professeur saveProfesseur(Professeur professeur, MultipartFile photoPofile) throws IOException{
         professeur.setPhotoProfile(ImageUtils.compressImage(photoPofile.getBytes()));
         professeur.setDateEffectEchlon(professeur.getDateRecrutement());
         professeur.setDateEffectGrade(professeur.getDateRecrutement());
         professeur.setDateEffectPost(professeur.getDateRecrutement());
         Professeur professeur1 = professeurRepository.save(professeur);
-        return Optional.of(professeur1);
+        return professeur1;
     }
 
     @Override

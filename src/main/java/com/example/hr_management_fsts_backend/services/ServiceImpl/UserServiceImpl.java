@@ -2,6 +2,7 @@ package com.example.hr_management_fsts_backend.services.ServiceImpl;
 
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.Professeur;
+import com.example.hr_management_fsts_backend.errors.CustomException;
 import com.example.hr_management_fsts_backend.repositories.EmployeRepository;
 import com.example.hr_management_fsts_backend.services.UserService;
 import lombok.AllArgsConstructor;
@@ -20,17 +21,19 @@ public class UserServiceImpl implements UserService{
     }
     @Override
     public Employe getUserByDoti(Long doti){
-        return employeRepository.findById(doti).orElseThrow();
+        return employeRepository.findById(doti).orElseThrow(
+                () -> new CustomException.NotFoundException("Employé non trouvé")
+        );
     }
     @Override
     public Employe getEmployeByEmail(String email){
-        Optional<Employe> employe = employeRepository.findByEmail(email);
-        Employe employe1 = employe.orElseThrow();
-        return employe1;
+        return employeRepository.findByEmail(email).orElseThrow(
+                () -> new UsernameNotFoundException("User not found")
+        );
     }
     @Override
     public void saveRefreshToken(String email, String refreshToken) {
-        Employe user = employeRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        Employe user = employeRepository.findByEmail(email).orElseThrow(() -> new CustomException.NotFoundException("User not found"));
         user.setRefreshToken(refreshToken);
         employeRepository.save(user);
     }

@@ -17,6 +17,9 @@ import java.util.Date;
 public class HrManagementFstsBackendApplication {
 
 
+    public static void main(String[] args) {
+        SpringApplication.run(HrManagementFstsBackendApplication.class, args);
+    }
 //    @Bean
     public CommandLineRunner commandLineRunner(ProfesseurService professeurService, FonctionnaireService fonctionnaireService){
         return args -> {
