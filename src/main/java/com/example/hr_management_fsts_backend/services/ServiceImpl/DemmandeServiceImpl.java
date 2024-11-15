@@ -20,9 +20,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.example.hr_management_fsts_backend.enums.Echlon.echlonB;
@@ -115,60 +113,70 @@ public class DemmandeServiceImpl implements DemmandeService {
     }
     @Override
     public HistoriquePassage updateEchlonProfesseur(Long doti) {
-        Optional<Professeur> professeur = professeurRepository.findById(doti);
+        Optional<Professeur> professeurOptional = professeurRepository.findById(doti);
 
-        if (professeur.isEmpty()) {
+        if (professeurOptional.isEmpty()) {
             throw new CustomException.NotFoundException("Professeur non trouvé");
         }
 
-        Professeur professeur1 = professeur.get();
-        // sortir si on est dans le gradeA/B/D et en plus on est echlonD
-        // j'ai pas ajouter gradeC car la ou il a la difference
-        if((professeur1.getGrade() == Grade.gradeA || professeur1.getGrade() == Grade.gradeB || professeur1.getGrade() == Grade.gradeD) && professeur1.getEchlon() == Echlon.echlonD)
-            throw new CustomException.BadRequestException("Le professeur est déjà au dernier échelon de ce grade");
-        if(professeur1.getGrade() == Grade.gradeC && professeur1.getEchlon() == Echlon.echlonF)
-            throw new CustomException.BadRequestException("Le professeur ne peut pas être promu plus loin en grade C avec l'échelon F");
+        Professeur professeur = professeurOptional.get();
 
+        // Data structures for max echelons by grade and post
+        Map<Post, Map<Grade, Integer>> maxEchelonsPerPost = Map.of(
+                Post.PA, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 4, Grade.gradeD, 4),
+                Post.PH, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 5),
+                Post.PES, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 4, Grade.gradeD, 5)
+        );
+
+        Post post = professeur.getPost();
+        Grade currentGrade = professeur.getGrade();
+        Echlon currentEchelon = professeur.getEchlon();
+
+        // Validate post and grade
+        if (!maxEchelonsPerPost.containsKey(post)) {
+            throw new CustomException.BadRequestException("Post invalide: " + post);
+        }
+        Map<Grade, Integer> maxEchelonsForPost = maxEchelonsPerPost.get(post);
+        if (!maxEchelonsForPost.containsKey(currentGrade)) {
+            throw new CustomException.BadRequestException("Grade invalide pour le post: " + currentGrade);
+        }
+
+        int maxEchelonForGrade = maxEchelonsForPost.get(currentGrade);
+        if (currentEchelon.ordinal() + 1 == maxEchelonForGrade && currentGrade == Grade.gradeD) {
+            throw new CustomException.BadRequestException("Le professeur est déjà au dernier échelon et grade pour ce post.");
+        }
+
+        // Check if 2 years have passed
         Date dateActuelle = new Date();
-        Date dateRecrutement = professeur1.getDateEffectEchlon();
-        long differenceEnMillis = dateActuelle.getTime() - dateRecrutement.getTime();
-        long differenceEnJours = differenceEnMillis / (1000 * 60 * 60 * 24);
-        if(differenceEnJours < 730)
-            throw new CustomException.BadRequestException("Le professeur n'a pas encore complété 2 ans à l'échelon actuel");
+        Date dateDernierEchelon = professeur.getDateEffectEchlon();
+        long differenceEnJours = (dateActuelle.getTime() - dateDernierEchelon.getTime()) / (1000 * 60 * 60 * 24);
+        if (differenceEnJours < 730) {
+            throw new CustomException.BadRequestException("Le professeur n'a pas encore complété 2 ans à l'échelon actuel.");
+        }
 
+        // Create historiquePassage
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
-               .Post(professeur1.getPost())
-                .Grade(professeur1.getGrade())
-                .Grade(professeur1.getGrade())
-                .Echlon(professeur1.getEchlon())
+                .Post(post)
+                .Grade(currentGrade)
+                .Echlon(currentEchelon)
                 .dateEffect(dateActuelle)
                 .build();
 
-        professeur1.setDateEffectEchlon(dateActuelle);
-            switch (professeur1.getEchlon()) {
-                case echlonA -> {
-                        professeur1.setEchlon(echlonB);
-                }
-                case echlonB -> {
-                        professeur1.setEchlon(Echlon.echlonC);
-                        historiquePassage.setEchlon(Echlon.echlonC);
-                }
-                case echlonC -> {
-                        professeur1.setEchlon(Echlon.echlonD);
-                        historiquePassage.setEchlon(Echlon.echlonD);
-                }
-                case echlonD -> {
-                        professeur1.setEchlon(Echlon.echlonE);
-                        historiquePassage.setEchlon(Echlon.echlonE);
-                }
-                case echlonE -> {
-                        professeur1.setEchlon(Echlon.echlonF);
-                        historiquePassage.setEchlon(Echlon.echlonF);
-                }
+        // Update echelon or grade
+        if (currentEchelon.ordinal() + 1 < maxEchelonForGrade) {
+            professeur.setEchlon(Echlon.values()[currentEchelon.ordinal() + 1]);
+        } else {
+            int nextGradeIndex = Arrays.asList(Grade.values()).indexOf(currentGrade) + 1;
+            if (nextGradeIndex < Grade.values().length) {
+                professeur.setGrade(Grade.values()[nextGradeIndex]);
+                professeur.setEchlon(Echlon.echlonA);
             }
+        }
 
-        professeurRepository.save(professeur1);
+        professeur.setDateEffectEchlon(dateActuelle);
+        professeurRepository.save(professeur);
         historiquePassageRepository.save(historiquePassage);
+
         return historiquePassage;
     }
     @Override
