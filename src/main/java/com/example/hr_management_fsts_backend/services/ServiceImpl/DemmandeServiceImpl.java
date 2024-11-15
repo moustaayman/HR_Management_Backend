@@ -242,17 +242,19 @@ public class DemmandeServiceImpl implements DemmandeService {
         Date dateRecrutement = professeur1.getDateEffectPost();
         long differenceEnMillis = dateActuelle.getTime() - dateRecrutement.getTime();
         long differenceEnJours = differenceEnMillis / (1000 * 60 * 60 * 24);
+        if(differenceEnJours < 1460 && professeur1.getPost().equals(Post.PA)) // moins de 4 ans
+            throw new CustomException.BadRequestException("Le professeur n'a pas encore complété 4 ans dans ce poste MC pour passer au poste MCH");
 
-        if(differenceEnJours < 2190) // moins de 6 ans
-            throw new CustomException.BadRequestException("Le professeur n'a pas encore complété 6 ans dans ce poste");
+        if(differenceEnJours < 2190 && professeur1.getPost().equals(Post.PH)) // moins de 6 ans
+            throw new CustomException.BadRequestException("Le professeur n'a pas encore complété 6 ans dans ce poste MCH pour passer au poste PES");
 
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
-                .Echlon(Echlon.echlonA)
-                .Grade(Grade.gradeA)
+                .Echlon(professeur1.getEchlon())
+                .Grade(professeur1.getGrade())
                 .dateEffect(dateActuelle).build();
-
-        professeur1.setGrade(Grade.gradeA);
-        professeur1.setEchlon(Echlon.echlonA);
+//        the prof will have the same grade and echlon when he changes his post !!
+//        professeur1.setGrade(Grade.gradeA);
+//        professeur1.setEchlon(Echlon.echlonA);
         professeur1.setDateEffectPost(dateActuelle);
         professeur1.setDateEffectGrade(dateActuelle);
         professeur1.setDateEffectEchlon(dateActuelle);
