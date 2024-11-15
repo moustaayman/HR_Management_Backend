@@ -20,13 +20,13 @@ public class HistoriqueController {
     private HistoriquePassageService historiquePassageService;
 
     @GetMapping
-    @PreAuthorize("hasAuthority('SCOPE_RH')")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     public ResponseEntity<List<HistoriquePassage>> listHistoriquePassage() {
         List<HistoriquePassage> historiquePassagesList = historiquePassageService.listHistoriquePassages();
         return new ResponseEntity<>(historiquePassagesList, HttpStatus.OK);
     }
     @GetMapping("/{doti}")
-    @PreAuthorize("hasAuthority('SCOPE_RH')")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     public ResponseEntity<List<HistoriquePassage>> listHistoriquePassage(@PathVariable Long doti) {
         List<HistoriquePassage> historiquePassagesList = historiquePassageService.listHistoriquePassagesByDoti(doti);
         return new ResponseEntity<>(historiquePassagesList, HttpStatus.OK);

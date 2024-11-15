@@ -16,15 +16,14 @@ public class UserDetailServiceImpl implements UserDetailsService {
     private EmployeService employeService;
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Optional<Employe> employeOptional = employeService.getEmployeByEmail(email);
-        Employe user = employeOptional.orElseThrow();
+        Employe employe = employeService.getEmployeByEmail(email);
 
-        if(user == null) throw new UsernameNotFoundException(String.format("User %s not found", email));
+        if(employe == null) throw new UsernameNotFoundException(String.format("User %s not found", email));
 
         UserDetails userDetails = org.springframework.security.core.userdetails.User
-                .withUsername(user.getEmail())
-                .password(user.getPassword())
-                .roles(user.getRole().toString()).build();
+                .withUsername(employe.getEmail())
+                .password(employe.getPassword())
+                .roles(employe.getRole().toString()).build();
         return userDetails;
     }
 }

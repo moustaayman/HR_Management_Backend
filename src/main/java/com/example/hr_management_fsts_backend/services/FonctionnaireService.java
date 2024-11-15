@@ -8,5 +8,5 @@ import java.util.List;
 import java.util.Optional;
 
 public interface FonctionnaireService {
-    public Optional<Fonctionnaire> getFonctionnaireById(Long id);
+    public Fonctionnaire getFonctionnaireById(Long id);
 }

@@ -16,11 +16,11 @@ import java.util.Date;
 @SpringBootApplication
 public class HrManagementFstsBackendApplication {
 
+
     public static void main(String[] args) {
         SpringApplication.run(HrManagementFstsBackendApplication.class, args);
     }
-
-    @Bean
+//    @Bean
     public CommandLineRunner commandLineRunner(ProfesseurService professeurService, FonctionnaireService fonctionnaireService){
         return args -> {
             Professeur professeur = new Professeur();

@@ -5,6 +5,7 @@ import com.example.hr_management_fsts_backend.entities.Fonctionnaire;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.services.FonctionnaireService;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,10 +24,10 @@ public class FonctionnaireController {
         return ResponseEntity.ok(fonctionnaires);
     }*/
 
-    @GetMapping("/{id}")
+    //@GetMapping("/{id}")
     public ResponseEntity<Fonctionnaire> getFonctionnaireById(@PathVariable Long id) {
-        Optional<Fonctionnaire> fonctionnaire = fonctionnaireService.getFonctionnaireById(id);
-        return fonctionnaire.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+        Fonctionnaire fonctionnaire = fonctionnaireService.getFonctionnaireById(id);
+        return new ResponseEntity<>(fonctionnaire, HttpStatus.OK);
     }
 
    /* @PostMapping

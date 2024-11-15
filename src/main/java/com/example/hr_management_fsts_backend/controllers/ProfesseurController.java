@@ -24,33 +24,34 @@ public class ProfesseurController {
     private final ProfesseurService professeurService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     public ResponseEntity<List<ProfesseurFullDto>> getAllProfesseurs() {
         List<ProfesseurFullDto> professeurs = professeurService.getAllProfesseursAsFullDto();
         return new ResponseEntity<>(professeurs, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('SCOPE_Professeur')")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_Professeur')")
     public ResponseEntity<Professeur> getProfesseurById(@PathVariable Long id) {
-        Optional<Professeur> professeur = professeurService.getProfesseurById(id);
-        return professeur.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(professeurService.getProfesseurById(id));
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('SCOPE_RH')")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     public ResponseEntity<Professeur> saveProfesseur(@RequestParam("image") MultipartFile photoPofile, Professeur professeur) throws IOException {
-        Optional<Professeur> savedProfesseur = professeurService.saveProfesseur(professeur, photoPofile);
-        return savedProfesseur.map(ResponseEntity::ok).orElse(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build());
+        return ResponseEntity.ok(professeurService.saveProfesseur(professeur, photoPofile));
+
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('SCOPE_RH')")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     public ResponseEntity<Void> deleteProfesseur(@PathVariable Long id) {
         professeurService.deleteProfesseur(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/export")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     public ResponseEntity<byte[]> exportTable() throws IOException {
         byte[] excelBytes = professeurService.exportProfesseurs();
 

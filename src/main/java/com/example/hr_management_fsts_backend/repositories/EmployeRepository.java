@@ -10,5 +10,6 @@ import java.util.Optional;
 public interface EmployeRepository extends JpaRepository<Employe, Long> {
     Optional<Employe> findByEmail(String email);
     Optional<Employe> findByDoti(Long doti);
+    Optional<Employe> findByRefreshToken(String refreshToken);
 
 }
