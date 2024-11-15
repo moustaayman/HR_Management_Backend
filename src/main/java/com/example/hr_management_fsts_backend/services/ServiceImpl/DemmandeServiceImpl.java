@@ -262,13 +262,16 @@ public class DemmandeServiceImpl implements DemmandeService {
                 .dateEffect(dateActuelle).build();
 //        the prof will have the same grade and echlon when he changes his post !!
 //        professeur1.setGrade(Grade.gradeA);
-//        professeur1.setEchlon(Echlon.echlonA);
+        professeur1.setEchlon(Echlon.echlonA);
         professeur1.setDateEffectPost(dateActuelle);
         professeur1.setDateEffectGrade(dateActuelle);
         professeur1.setDateEffectEchlon(dateActuelle);
 
         switch (professeur1.getPost()){
             case PA -> {
+                if(professeur1.getGrade() == Grade.gradeD){
+                    professeur1.setGrade(Grade.gradeC);
+                }
                 professeur1.setPost(Post.PH);
                 historiquePassage.setPost(Post.PH);
             }

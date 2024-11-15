@@ -320,7 +320,7 @@ public class DemmandeServiceTest {
         Assertions.assertEquals(Echlon.echlonB, professeur.getEchlon());
         Assertions.assertEquals(Post.PH, professeur.getPost());
 
-        Assertions.assertEquals(Echlon.echlonB, historiquePassage.getEchlon());
+        Assertions.assertEquals(Echlon.echlonA, historiquePassage.getEchlon());
         Assertions.assertEquals(Grade.gradeC, historiquePassage.getGrade());
         Assertions.assertEquals(Post.PH, historiquePassage.getPost());
         Assertions.assertEquals(sdf.format(new java.util.Date()), sdf.format(historiquePassage.getDateEffect()));
@@ -367,7 +367,7 @@ public class DemmandeServiceTest {
         Assertions.assertEquals(Echlon.echlonB, professeur.getEchlon());
         Assertions.assertEquals(Post.PES, professeur.getPost());
 
-        Assertions.assertEquals(Echlon.echlonB, historiquePassage.getEchlon());
+        Assertions.assertEquals(Echlon.echlonA, historiquePassage.getEchlon());
         Assertions.assertEquals(Grade.gradeC, historiquePassage.getGrade());
         Assertions.assertEquals(Post.PES, historiquePassage.getPost());
         Assertions.assertEquals(sdf.format(new java.util.Date()), sdf.format(historiquePassage.getDateEffect()));
