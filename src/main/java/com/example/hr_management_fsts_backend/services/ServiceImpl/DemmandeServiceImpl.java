@@ -32,7 +32,7 @@ import static com.example.hr_management_fsts_backend.enums.Echlon.echlonB;
 public class DemmandeServiceImpl implements DemmandeService {
     private DemmandeRepository demmandeRepository;
     private ProfesseurRepository professeurRepository;
-    private HistoriquePassageRepository historiquePassageRepository;
+    private final HistoriquePassageRepository historiquePassageRepository;
     private JavaMailSender mailSender;
     @Override
     public List<AllDemmandeDto> listDemmande() {

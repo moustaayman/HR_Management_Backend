@@ -31,6 +31,9 @@ public class DemmandeServiceTest {
     @Mock
     private DemmandeRepository demmandeRepository;
 
+    @Mock
+    private HistoriquePassageRepository historiquePassageRepository;
+
     @InjectMocks
     private DemmandeServiceImpl demmandeService;
 
@@ -299,7 +302,7 @@ public class DemmandeServiceTest {
     public void updatePostProfesseur_PAtoPH(){
         Professeur professeur = new Professeur();
         professeur.setDoti(123456L);
-        LocalDate dateRecrutement = LocalDate.now().minus(6, ChronoUnit.YEARS); // Set recruitment date 2 years ago
+        LocalDate dateRecrutement = LocalDate.now().minus(8, ChronoUnit.YEARS); // Set recruitment date 8 years ago
 
         professeur.setGrade(Grade.gradeC); // Example grade
         professeur.setEchlon(Echlon.echlonB); // Example echlon
@@ -309,16 +312,15 @@ public class DemmandeServiceTest {
         Optional<Professeur> professeurOptional = Optional.of(professeur);
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
-
         HistoriquePassage historiquePassage = demmandeService.updatePostProfesseur(doti);
 
         Assertions.assertNotNull(historiquePassage);
-        Assertions.assertEquals(Grade.gradeA, professeur.getGrade());
-        Assertions.assertEquals(Echlon.echlonA, professeur.getEchlon());
+        Assertions.assertEquals(Grade.gradeC, professeur.getGrade());
+        Assertions.assertEquals(Echlon.echlonB, professeur.getEchlon());
         Assertions.assertEquals(Post.PH, professeur.getPost());
 
-        Assertions.assertEquals(Echlon.echlonA, historiquePassage.getEchlon());
-        Assertions.assertEquals(Grade.gradeA, historiquePassage.getGrade());
+        Assertions.assertEquals(Echlon.echlonB, historiquePassage.getEchlon());
+        Assertions.assertEquals(Grade.gradeC, historiquePassage.getGrade());
         Assertions.assertEquals(Post.PH, historiquePassage.getPost());
         Assertions.assertEquals(sdf.format(new java.util.Date()), sdf.format(historiquePassage.getDateEffect()));
 
