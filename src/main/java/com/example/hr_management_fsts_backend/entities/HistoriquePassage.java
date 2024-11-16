@@ -3,6 +3,7 @@ package com.example.hr_management_fsts_backend.entities;
 import com.example.hr_management_fsts_backend.enums.Echlon;
 import com.example.hr_management_fsts_backend.enums.Grade;
 import com.example.hr_management_fsts_backend.enums.Post;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,6 +19,7 @@ public class HistoriquePassage {
     private Grade Grade;
     private Echlon Echlon;
     private Date dateEffect;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonBackReference
     private Employe employe;
 }
