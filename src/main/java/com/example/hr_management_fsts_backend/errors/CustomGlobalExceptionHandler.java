@@ -75,14 +75,34 @@ public class CustomGlobalExceptionHandler extends ResponseEntityExceptionHandler
         customError.setMessage(ex.getMessage());
         return new ResponseEntity<>(customError, HttpStatus.FORBIDDEN);
     }
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<CustomError> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
-        CustomError customError = new CustomError();
-//        customError.setStatusCode(HttpStatus.BAD_REQUEST.value());
-        customError.setMessage("Duplicate value entered, please choose another value");
-        customError.setMessage(ex.getMessage());
-        return new ResponseEntity<>(customError, HttpStatus.BAD_REQUEST);
+//    @ExceptionHandler(DataIntegrityViolationException.class)
+//    public ResponseEntity<CustomError> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
+//        CustomError customError = new CustomError();
+////        customError.setStatusCode(HttpStatus.BAD_REQUEST.value());
+//        customError.setMessage("Duplicate value entered, please choose another value");
+//        customError.setMessage(ex.getMessage());
+//        return new ResponseEntity<>(customError, HttpStatus.BAD_REQUEST);
+//    }
+@ExceptionHandler(DataIntegrityViolationException.class)
+public ResponseEntity<CustomError> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
+    CustomError customError = new CustomError();
+    customError.setStatusCode(HttpStatus.BAD_REQUEST.value());
+
+    // Extracting the duplicate entry information from the exception message
+    String message = ex.getMostSpecificCause().getMessage();
+    String userFriendlyMessage = "Duplicate value entered, please choose another value.";
+    if (message != null && message.contains("Duplicate entry")) {
+        int startIndex = message.indexOf("Duplicate entry") + 16;
+        int endIndex = message.indexOf(" for key");
+        if (startIndex > 0 && endIndex > startIndex) {
+            String duplicateValue = message.substring(startIndex, endIndex).trim();
+            userFriendlyMessage = "Duplicate value entered: " + duplicateValue + ". Please choose another value.";
+        }
     }
+
+    customError.setMessage(userFriendlyMessage);
+    return new ResponseEntity<>(customError, HttpStatus.BAD_REQUEST);
+}
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<CustomError> accessDeniedException(AccessDeniedException ex) {
         CustomError customError = new CustomError();
