@@ -57,7 +57,7 @@ public class SecurityController {
         Instant instant = Instant.now();
         String scope = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.joining(" "));
 
-        String accessToken = generateToken(userLoginRequest.email(), user.getDoti().toString(), scope, instant, 10); // 10 minutes validity
+        String accessToken = generateToken(userLoginRequest.email(), user.getDoti().toString(), scope, instant, 60); // 60 minutes validity
         String refreshToken = generateRefreshToken(userLoginRequest.email(), 30); // 30 days validity
 
         userService.saveRefreshToken(user.getEmail(), refreshToken);
@@ -76,7 +76,7 @@ public class SecurityController {
 
             Instant now = Instant.now();
             String scope = user.getRole().toString();
-            String accessToken = generateToken(email, user.getDoti().toString(), scope, now, 10); // 10 minutes validity
+            String accessToken = generateToken(email, user.getDoti().toString(), scope, now, 60); // 60 minutes validity
 
             return ResponseEntity.ok(Map.of("accessToken", accessToken));
         } catch (JwtException e) {
@@ -100,7 +100,7 @@ public class SecurityController {
         Instant instant = Instant.now();
         String scope = user1.getRole().toString();
 
-        String accessToken = generateToken(user1.getEmail(), user1.getDoti().toString(), scope, instant, 10); // 10 minutes validity
+        String accessToken = generateToken(user1.getEmail(), user1.getDoti().toString(), scope, instant, 60); // 60 minutes validity
         String refreshToken = generateRefreshToken(user1.getEmail(), 30); // 30 days validity
 
         userService.saveRefreshToken(user1.getEmail(), refreshToken);
@@ -124,7 +124,7 @@ public class SecurityController {
         Instant instant = Instant.now();
         String scope = user1.getRole().toString();
 
-        String accessToken = generateToken(user1.getEmail(), user1.getDoti().toString(), scope, instant, 10); // 10 minutes validity
+        String accessToken = generateToken(user1.getEmail(), user1.getDoti().toString(), scope, instant, 60); // 60 minutes validity
         String refreshToken = generateRefreshToken(user1.getEmail(), 30); // 30 days validity
 
         userService.saveRefreshToken(user1.getEmail(), refreshToken);
