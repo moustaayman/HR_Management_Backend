@@ -6,6 +6,7 @@ import com.example.hr_management_fsts_backend.DTOs.EmployeSituationDto;
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.enums.Echlon;
 import com.example.hr_management_fsts_backend.enums.Grade;
+import com.example.hr_management_fsts_backend.enums.Post;
 import com.example.hr_management_fsts_backend.errors.CustomException;
 import com.example.hr_management_fsts_backend.repositories.EmployeRepository;
 import com.example.hr_management_fsts_backend.services.EmployeService;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -127,8 +129,15 @@ public class EmployeServiceImpl implements EmployeService {
             case echlonC:
                 return echlonD;
             case echlonD:
-                return echlonD;
+                return (employe.getPost() == Post.PH || employe.getPost() == Post.PES) ? echlonE : echlonD;
+            default:
+                return echlon;
         }
+//        Map<Post, Map<Grade, Integer>> maxEchelonsPerPost = Map.of(
+//                Post.PA, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 4, Grade.gradeD, 4),
+//                Post.PH, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 5),
+//                Post.PES, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 4, Grade.gradeD, 5)
+//        );
     }
 
 
