@@ -2,6 +2,7 @@ package com.example.hr_management_fsts_backend.controllers;
 
 import com.example.hr_management_fsts_backend.DTOs.EmployeDto;
 import com.example.hr_management_fsts_backend.DTOs.EmployeFullDto;
+import com.example.hr_management_fsts_backend.DTOs.EmployeSituationDto;
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.enums.Role;
@@ -55,5 +56,11 @@ public class EmployeController {
     public ResponseEntity<Employe> updatePhoneNumber(@PathVariable Long doti, @RequestParam String newPhoneNumber) {
         Employe updatedEmploye = employeService.updatePhoneNumber(doti, newPhoneNumber);
         return new ResponseEntity<>(updatedEmploye, HttpStatus.OK);
+    }
+    @GetMapping("/situations")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
+    public ResponseEntity<List<EmployeSituationDto>> getEmployeSituations() {
+        List<EmployeSituationDto> employes = employeService.getEmployeSituations();
+        return new ResponseEntity<>(employes, HttpStatus.OK);
     }
 }

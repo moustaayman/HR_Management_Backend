@@ -2,6 +2,7 @@ package com.example.hr_management_fsts_backend.services;
 
 import com.example.hr_management_fsts_backend.DTOs.EmployeDto;
 import com.example.hr_management_fsts_backend.DTOs.EmployeFullDto;
+import com.example.hr_management_fsts_backend.DTOs.EmployeSituationDto;
 import com.example.hr_management_fsts_backend.entities.Demmande;
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.enums.EtatCivil;
@@ -19,5 +20,6 @@ public interface EmployeService {
     public List<EmployeDto> getAllEmployesAsDto();
     public EmployeFullDto convertToFullDto(Employe employe);
     public List<EmployeFullDto> getAllEmployesAsFullDto();
+    public List<EmployeSituationDto> getEmployeSituations();
 }
 

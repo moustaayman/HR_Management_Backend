@@ -2,16 +2,23 @@ package com.example.hr_management_fsts_backend.services.ServiceImpl;
 
 import com.example.hr_management_fsts_backend.DTOs.EmployeDto;
 import com.example.hr_management_fsts_backend.DTOs.EmployeFullDto;
+import com.example.hr_management_fsts_backend.DTOs.EmployeSituationDto;
 import com.example.hr_management_fsts_backend.entities.Employe;
+import com.example.hr_management_fsts_backend.enums.Echlon;
+import com.example.hr_management_fsts_backend.enums.Grade;
 import com.example.hr_management_fsts_backend.errors.CustomException;
 import com.example.hr_management_fsts_backend.repositories.EmployeRepository;
 import com.example.hr_management_fsts_backend.services.EmployeService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.example.hr_management_fsts_backend.enums.Echlon.*;
+import static com.example.hr_management_fsts_backend.enums.Grade.*;
 
 @Service
 @AllArgsConstructor
@@ -80,6 +87,56 @@ public class EmployeServiceImpl implements EmployeService {
                 .map(this::convertToFullDto)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<EmployeSituationDto> getEmployeSituations() {
+        List<Employe> employes = getAllEmployes();
+        return employes.stream()
+                .map(this::convertToSituationDto)
+                .collect(Collectors.toList());
+    }
+
+    private EmployeSituationDto convertToSituationDto(Employe employe) {
+        return EmployeSituationDto.builder()
+                .doti(employe.getDoti())
+                .nom(employe.getNom())
+                .prenom(employe.getPrenom())
+                .post(employe.getPost())
+                .dateEffectPost(employe.getDateEffectPost())
+                .grade(employe.getGrade())
+                .dateEffectGrade(employe.getDateEffectGrade())
+                .echlon(employe.getEchlon())
+                .dateEffectEchlon(employe.getDateEffectEchlon())
+                .ProposedEchlon(
+                        calculateProposedEchelon(employe)
+                )
+                .ProposedDateEffectEchelon(
+//                        after 2 years from the date of the last echelon
+                        new Date(employe.getDateEffectEchlon().getTime() + 2 * 365 * 24 * 60 * 60 * 1000)
+                )
+                .build();
+    }
+    private Echlon calculateProposedEchelon(Employe employe) {
+        Echlon echlon = employe.getEchlon();
+        Date dateEffectGrade = employe.getDateEffectGrade();
+        switch (echlon) {
+            case echlonA:
+                return echlonB;
+            case echlonB:
+                return echlonC;
+            case echlonC:
+                return echlonD;
+            case echlonD:
+                return echlonD;
+        }
+    }
+
+
+
+
+
+
+
     public EmployeFullDto convertToFullDto(Employe employe) {
         return new EmployeFullDto(
                 employe.getDoti(),
