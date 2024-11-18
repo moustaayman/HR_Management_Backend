@@ -114,7 +114,7 @@ public class EmployeServiceImpl implements EmployeService {
                 )
                 .ProposedDateEffectEchelon(
 //                        after 2 years from the date of the last echelon
-                        new Date(employe.getDateEffectEchlon().getTime() + 2 * 365 * 24 * 60 * 60 * 1000)
+                        new Date(employe.getDateEffectEchlon().getTime() + 2L * 365 * 24 * 60 * 60 * 1000)
                 )
                 .build();
     }
