@@ -129,7 +129,9 @@ public class EmployeServiceImpl implements EmployeService {
             case echlonC:
                 return echlonD;
             case echlonD:
-                return (employe.getPost() == Post.PH || employe.getPost() == Post.PES) ? echlonE : echlonD;
+                return ((employe.getPost() == Post.PH  && employe.getGrade()==gradeC)
+                        || (employe.getPost() == Post.PES && employe.getGrade()==gradeD))
+                        ? echlonE : echlonD;
             default:
                 return echlon;
         }
