@@ -1,6 +1,8 @@
 package com.example.hr_management_fsts_backend.controllers;
 
+import com.example.hr_management_fsts_backend.DTOs.HistoriquePassageDto;
 import com.example.hr_management_fsts_backend.entities.HistoriquePassage;
+import com.example.hr_management_fsts_backend.mappers.HistoriquePassageMapper;
 import com.example.hr_management_fsts_backend.services.HistoriquePassageService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,14 +23,17 @@ public class HistoriqueController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
-    public ResponseEntity<List<HistoriquePassage>> listHistoriquePassage() {
+    public ResponseEntity<List<HistoriquePassageDto>> listHistoriquePassage() {
         List<HistoriquePassage> historiquePassagesList = historiquePassageService.listHistoriquePassages();
-        return new ResponseEntity<>(historiquePassagesList, HttpStatus.OK);
+//        return new ResponseEntity<>(historiquePassagesList, HttpStatus.OK);
+        return new ResponseEntity<>(HistoriquePassageMapper.toDtoList(historiquePassagesList), HttpStatus.OK);
     }
+
     @GetMapping("/{doti}")
     @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
-    public ResponseEntity<List<HistoriquePassage>> listHistoriquePassage(@PathVariable Long doti) {
+    public ResponseEntity<List<HistoriquePassageDto>> listHistoriquePassage(@PathVariable Long doti) {
         List<HistoriquePassage> historiquePassagesList = historiquePassageService.listHistoriquePassagesByDoti(doti);
-        return new ResponseEntity<>(historiquePassagesList, HttpStatus.OK);
+//        return new ResponseEntity<>(historiquePassagesList, HttpStatus.OK);
+        return new ResponseEntity<>(HistoriquePassageMapper.toDtoList(historiquePassagesList), HttpStatus.OK);
     }
 }
