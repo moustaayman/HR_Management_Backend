@@ -310,8 +310,6 @@ public class DemmandeServiceImpl implements DemmandeService {
                 professeur.setNombreEnfants(demmande.getNmbreEnfts());
             } else if (demmande.getTypeDemmande() == TypeDemmande.EtatCivil) {
                 professeur.setEtatCivil(demmande.getEtatCivil());
-            } else {
-                throw new CustomException.BadRequestException("Type de demande inconnu");
             }
             professeurRepository.save(professeur);
         }
