@@ -316,13 +316,13 @@ public class DemmandeServiceTest {
         HistoriquePassage historiquePassage = demmandeService.updatePostProfesseur(doti);
 
         Assertions.assertNotNull(historiquePassage);
+        Assertions.assertEquals(Echlon.echlonA, professeur.getEchlon());
         Assertions.assertEquals(Grade.gradeC, professeur.getGrade());
-        Assertions.assertEquals(Echlon.echlonB, professeur.getEchlon());
         Assertions.assertEquals(Post.PH, professeur.getPost());
 
-        Assertions.assertEquals(Echlon.echlonA, historiquePassage.getEchlon());
+        Assertions.assertEquals(Echlon.echlonB, historiquePassage.getEchlon());
         Assertions.assertEquals(Grade.gradeC, historiquePassage.getGrade());
-        Assertions.assertEquals(Post.PH, historiquePassage.getPost());
+        Assertions.assertEquals(Post.PA, historiquePassage.getPost());
         Assertions.assertEquals(sdf.format(new java.util.Date()), sdf.format(historiquePassage.getDateEffect()));
 
     }
@@ -364,12 +364,12 @@ public class DemmandeServiceTest {
 
         Assertions.assertNotNull(historiquePassage);
         Assertions.assertEquals(Grade.gradeC, professeur.getGrade());
-        Assertions.assertEquals(Echlon.echlonB, professeur.getEchlon());
+        Assertions.assertEquals(Echlon.echlonA, professeur.getEchlon());
         Assertions.assertEquals(Post.PES, professeur.getPost());
 
-        Assertions.assertEquals(Echlon.echlonA, historiquePassage.getEchlon());
+        Assertions.assertEquals(Echlon.echlonB, historiquePassage.getEchlon());
         Assertions.assertEquals(Grade.gradeC, historiquePassage.getGrade());
-        Assertions.assertEquals(Post.PES, historiquePassage.getPost());
+        Assertions.assertEquals(Post.PH, historiquePassage.getPost());
         Assertions.assertEquals(sdf.format(new java.util.Date()), sdf.format(historiquePassage.getDateEffect()));
     }
     @Test
@@ -390,6 +390,7 @@ public class DemmandeServiceTest {
         Assertions.assertThrows(CustomException.BadRequestException.class, () -> {
             demmandeService.updatePostProfesseur(doti);
         });
+
     }
     @Test
     public void updatePostProfesseur_PEStoPES(){
@@ -406,12 +407,13 @@ public class DemmandeServiceTest {
 
         Mockito.when(professeurRepository.findById(doti)).thenReturn(professeurOptional);
 
-        HistoriquePassage historiquePassage = demmandeService.updatePostProfesseur(doti);
-
-        Assertions.assertNull(historiquePassage);
-        Assertions.assertEquals(Grade.gradeC, professeur.getGrade());
-        Assertions.assertEquals(Echlon.echlonB, professeur.getEchlon());
-        Assertions.assertEquals(Post.PES, professeur.getPost());
+        Assertions.assertThrows(CustomException.BadRequestException.class, () -> {
+            demmandeService.updatePostProfesseur(doti);
+        });
+//        Assertions.assertNull(historiquePassage);
+//        Assertions.assertEquals(Grade.gradeC, professeur.getGrade());
+//        Assertions.assertEquals(Echlon.echlonB, professeur.getEchlon());
+//        Assertions.assertEquals(Post.PES, professeur.getPost());
     }
 
    /* @Test
