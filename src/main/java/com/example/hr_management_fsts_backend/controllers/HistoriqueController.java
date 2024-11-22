@@ -30,7 +30,7 @@ public class HistoriqueController {
     }
 
     @GetMapping("/{doti}")
-    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
+    //@PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     public ResponseEntity<List<HistoriquePassageDto>> listHistoriquePassage(@PathVariable Long doti) {
         List<HistoriquePassage> historiquePassagesList = historiquePassageService.listHistoriquePassagesByDoti(doti);
 //        return new ResponseEntity<>(historiquePassagesList, HttpStatus.OK);
