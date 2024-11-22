@@ -259,6 +259,7 @@ public class DemmandeServiceImpl implements DemmandeService {
         HistoriquePassage historiquePassage = HistoriquePassage.builder()
                 .Echlon(professeur1.getEchlon())
                 .Grade(professeur1.getGrade())
+                .Post(professeur1.getPost())
                 .dateEffect(dateActuelle).build();
 //        the prof will have the same grade and echlon when he changes his post !!
 //        professeur1.setGrade(Grade.gradeA);
@@ -273,11 +274,9 @@ public class DemmandeServiceImpl implements DemmandeService {
                     professeur1.setGrade(Grade.gradeC);
                 }
                 professeur1.setPost(Post.PH);
-                historiquePassage.setPost(Post.PH);
             }
             case PH -> {
                 professeur1.setPost(Post.PES);
-                historiquePassage.setPost(Post.PES);
             }
         }
 
