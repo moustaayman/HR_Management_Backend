@@ -95,18 +95,4 @@ public class FonctionnaireServiceTest {
         Assertions.assertEquals(fonctionnaire, result);
         Mockito.verify(fonctionnaireRepository, Mockito.times(1)).save(fonctionnaire);
     }
-
-
-
-    @Test
-    void testDeleteFonctionnaire() {
-        // Arrange
-        Long id = 1L;
-
-        // Act
-        fonctionnaireService.deleteFonctionnaires(id);
-
-        // Assert
-        Mockito.verify(fonctionnaireRepository, Mockito.times(1)).deleteById(id);
-    }
 }

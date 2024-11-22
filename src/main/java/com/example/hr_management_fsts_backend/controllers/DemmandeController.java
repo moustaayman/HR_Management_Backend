@@ -47,7 +47,7 @@ public class DemmandeController {
     }
 
     @GetMapping("/{doti}")
-    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
+    //@PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
     // list demmande by doti(Employee)
     public ResponseEntity<List<AllDemmandeDto>> listDemmandeByDoti(@PathVariable Long doti) {
         List<AllDemmandeDto> demmandeList = demmandeService.listDemmandeByDotiEmployee(doti);
