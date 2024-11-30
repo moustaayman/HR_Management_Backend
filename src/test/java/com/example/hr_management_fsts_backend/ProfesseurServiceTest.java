@@ -1,8 +1,12 @@
 package com.example.hr_management_fsts_backend;
 
+import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.enums.*;
+import com.example.hr_management_fsts_backend.repositories.EmployeRepository;
+import com.example.hr_management_fsts_backend.repositories.HistoriquePassageRepository;
 import com.example.hr_management_fsts_backend.repositories.ProfesseurRepository;
+import com.example.hr_management_fsts_backend.services.ServiceImpl.HistoriquePassageServiceImpl;
 import com.example.hr_management_fsts_backend.services.ServiceImpl.ProfesseurServiceImpl;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -11,15 +15,18 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.*;
 
 public class ProfesseurServiceTest {
     @Mock
-    private ProfesseurRepository professeurRepository;
+    private EmployeRepository employeRepository;
+    @Mock
+    private HistoriquePassageRepository historiquePassageRepository;
 
+    @InjectMocks
+    private HistoriquePassageServiceImpl historiquePassageService;
     @InjectMocks
     private ProfesseurServiceImpl professeurService;
 
@@ -27,86 +34,55 @@ public class ProfesseurServiceTest {
         MockitoAnnotations.openMocks(this);
     }
 
+
     @Test
-    void testGetAllProfesseur() {
-        // Arrange
-        /*List<Professeur> professeurs = new ArrayList<>();
-        // Add some sample fonctionnaires to the list
-        Professeur professeur = new Professeur();
-        professeur.setDoti(123456L); // Example doti
-        professeur.setNom("Doe");
-        professeur.setPrenom("John");
-        professeur.setDateNaissance(new Date()); // Example date of birth
-        professeur.setLieuNaissance("New York");
-        professeur.setCin("ABC123456"); // Example CIN
-        professeur.setDateRecrutement(new Date()); // Example recruitment date
-        professeur.setGrade(Grade.gradeA); // Example grade
-        professeur.setExerFst(true); // Example employment status
-        professeur.setIndice(1000L); // Example index
-        professeur.setEchlon(Echlon.echlonA); // Example echlon
-        professeur.setSexe(Sexe.Homme); // Example gender
-        professeur.setEtatCivil(EtatCivil.Celibataire);
-        professeur.setNombreEnfants(2); // Example number of children
-        professeur.setPhoneNumber("1234567890");
-        professeur.setDepartement(Departement.departementA);
-        professeur.setSpecialite(Specialite.specialiteA);
-        professeurs.add(professeur);
-        // Mock the behavior of fonctionnaireRepository.findAll() to return the sample list
-        Mockito.when(professeurRepository.findAll()).thenReturn(professeurs);
+    public void testGetProfessorsEligibleForPostUpdate() {
+        int year = 2025;
 
-        // Act
-        List<Professeur> result = professeurService.getAllProfesseurs();
+        // Mock data: Professors eligible for PA to PH and PH to PES
+        Employe prof1 = createProfesseur(1L, Post.PA, Grade.gradeA, Echlon.echlonA,
+                LocalDate.of(2021, 1, 1)); // Eligible for PA -> PH in 2025
 
-        // Assert
-        Assertions.assertEquals(professeurs, result);*/
-        //Mockito.verify(professeurRepository, times(1)).findAll();
+        Employe prof2 = createProfesseur(2L, Post.PH, Grade.gradeB, Echlon.echlonB,
+                LocalDate.of(2019, 1, 1)); // Eligible for PH -> PES in 2025
+
+        // Mock data: Professors not eligible
+        Employe prof3 = createProfesseur(3L, Post.PA, Grade.gradeA, Echlon.echlonA,
+                LocalDate.of(2022, 1, 1)); // Insufficient years for PA -> PH
+
+
+        // Mock professors repository
+        List<Employe> mockProfessors = List.of(prof1, prof2, prof3);
+        Mockito.when(employeRepository.findAll()).thenReturn(mockProfessors);
+
+        // Call the service
+        Map<Post, List<Employe>> result = historiquePassageService.getProfessorsEligibleForPostUpdate(year);
+
+        // Assertions
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(2, result.size()); // Only PA and PH posts should have eligible professors
+
+        // Verify eligibility for PA
+        Assertions.assertTrue(result.containsKey(Post.PA));
+        Assertions.assertEquals(1, result.get(Post.PA).size());
+        Assertions.assertEquals(prof1.getDoti(), result.get(Post.PA).get(0).getDoti());
+
+        // Verify eligibility for PH
+        Assertions.assertTrue(result.containsKey(Post.PH));
+        Assertions.assertEquals(1, result.get(Post.PH).size());
+        Assertions.assertEquals(prof2.getDoti(), result.get(Post.PH).get(0).getDoti());
+    }
+    private Employe createProfesseur(Long doti, Post post, Grade grade, Echlon echlon, LocalDate dateEffectPost) {
+        Employe professeur = new Professeur();
+        professeur.setDoti(doti);
+        professeur.setPost(post);
+        professeur.setGrade(grade);
+        professeur.setEchlon(echlon);
+        professeur.setDateEffectPost(convertToDate(dateEffectPost));
+        return professeur;
     }
 
-    @Test
-    void testGetFonctionnaireById() {
-        // Arrange
-        /*Long id = 1L;
-        Professeur professeur = new Professeur();
-        professeur.setDoti(id);
-        // Mock the behavior of fonctionnaireRepository.findById() to return the sample fonctionnaire
-        Mockito.when(professeurRepository.findById(id)).thenReturn(Optional.of(professeur));
-
-        // Act
-        Optional<Professeur> result = professeurService.getProfesseurById(id);
-
-        // Assert
-        Assertions.assertTrue(result.isPresent());
-        Assertions.assertEquals(professeur, result.get());*/
-    }
-
-    @Test
-    void testSaveProfesseur() {
-        // Arrange
-        /*Professeur professeur = new Professeur();
-        professeur.setDoti(1L);
-        // Mock the behavior of professeurRepository.save() to return the saved professeur
-        Mockito.when(professeurRepository.save(professeur)).thenReturn(professeur);
-
-        // Act
-        //Optional<Professeur> result = professeurService.saveProfesseur(professeur);
-
-        // Assert
-        //Assertions.assertEquals(Optional.of(professeur), result);
-
-         */
-    }
-
-
-
-    @Test
-    void testDeleteProfesseur() {
-        // Arrange
-        Long id = 1L;
-
-        // Act
-        professeurService.deleteProfesseur(id);
-
-        // Assert
-        Mockito.verify(professeurRepository, Mockito.times(1)).deleteById(id);
+    private Date convertToDate(LocalDate localDate) {
+        return java.util.Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 }
