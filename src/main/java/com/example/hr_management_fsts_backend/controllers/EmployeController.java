@@ -6,14 +6,17 @@ import com.example.hr_management_fsts_backend.DTOs.EmployeSituationDto;
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.Professeur;
 import com.example.hr_management_fsts_backend.enums.Role;
+import com.example.hr_management_fsts_backend.errors.CustomException;
 import com.example.hr_management_fsts_backend.services.EmployeService;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cglib.core.Local;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,10 +60,24 @@ public class EmployeController {
         Employe updatedEmploye = employeService.updatePhoneNumber(doti, newPhoneNumber);
         return new ResponseEntity<>(updatedEmploye, HttpStatus.OK);
     }
-    @GetMapping("/situations")
+//    @GetMapping("/situations")
+//    @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
+//    public ResponseEntity<List<EmployeSituationDto>> getEmployeSituations() {
+//        List<EmployeSituationDto> employes = employeService.getEmployeSituations();
+//        return new ResponseEntity<>(employes, HttpStatus.OK);
+//    }
+    @GetMapping("/situations/{year}")
     @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
-    public ResponseEntity<List<EmployeSituationDto>> getEmployeSituations() {
-        List<EmployeSituationDto> employes = employeService.getEmployeSituations();
+    public ResponseEntity<List<EmployeSituationDto>> getEmployeSituationsByYear(@PathVariable int year) {
+        List<EmployeSituationDto> employes ;
+        if ( LocalDate.now().getYear() > year) {
+            throw new CustomException.BadRequestException("L'année doit être inférieure à l'année actuelle");
+        }else if(LocalDate.now().getYear() == year) {
+            employes = employeService.getEmployeSituations();
+        }
+        else {
+            employes = employeService.getEmployeSituationsByYear(year);
+        }
         return new ResponseEntity<>(employes, HttpStatus.OK);
     }
 }

@@ -21,5 +21,6 @@ public interface EmployeService {
     public EmployeFullDto convertToFullDto(Employe employe);
     public List<EmployeFullDto> getAllEmployesAsFullDto();
     public List<EmployeSituationDto> getEmployeSituations();
+    public List<EmployeSituationDto> getEmployeSituationsByYear(int year);
 }
 

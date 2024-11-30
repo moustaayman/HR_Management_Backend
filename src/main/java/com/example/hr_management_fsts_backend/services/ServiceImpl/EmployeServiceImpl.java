@@ -13,6 +13,7 @@ import com.example.hr_management_fsts_backend.services.EmployeService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -98,7 +99,15 @@ public class EmployeServiceImpl implements EmployeService {
                 .collect(Collectors.toList());
     }
 
-    private EmployeSituationDto convertToSituationDto(Employe employe) {
+    @Override
+    public List<EmployeSituationDto> getEmployeSituationsByYear(int year) {
+        List<Employe> employes = getAllEmployes();
+        return employes.stream()
+                .map(employe -> convertToSituationDtoByYear(employe, year))
+                .collect(Collectors.toList());
+    }
+
+    public EmployeSituationDto convertToSituationDto(Employe employe) {
         return EmployeSituationDto.builder()
                 .doti(employe.getDoti())
                 .nom(employe.getNom())
@@ -110,17 +119,102 @@ public class EmployeServiceImpl implements EmployeService {
                 .echlon(employe.getEchlon())
                 .dateEffectEchlon(employe.getDateEffectEchlon())
                 .ProposedEchlon(
-                        calculateProposedEchelon(employe)
+                        calculateProposedEchelon(employe.getEchlon(), employe.getGrade(), employe.getPost(), employe.getDateEffectGrade())
                 )
                 .ProposedDateEffectEchelon(
 //                        after 2 years from the date of the last echelon
                         new Date(employe.getDateEffectEchlon().getTime() + 2L * 365 * 24 * 60 * 60 * 1000)
                 )
+                .isEligibleForNextPost(
+                        isEligibleForNextPost(employe)
+                )
                 .build();
     }
-    private Echlon calculateProposedEchelon(Employe employe) {
-        Echlon echlon = employe.getEchlon();
-        Date dateEffectGrade = employe.getDateEffectGrade();
+    public boolean isEligibleForNextPost(Employe employe) {
+        LocalDate currentDate = LocalDate.now();
+        Post currentPost = employe.getPost();
+        LocalDate dateEffectPost = LocalDate.of(employe.getDateEffectPost().getYear(), 1, 1);
+        int yearGap = currentDate.getYear() - dateEffectPost.getYear();
+        if (currentPost == Post.PA) {
+            // Must spend at least 4 years in PA
+            return yearGap >= 4;
+        } else if (currentPost == Post.PH) {
+            // Must spend at least 6 years in
+            return yearGap >= 6;
+        }
+        return false; // PES is the final post, no further transition
+    }
+    public static EmployeSituationDto convertToSituationDtoByYear(Employe employe, int year) {
+        int yearGap = year - LocalDate.now().getYear();
+        int echelonGap = yearGap / 2;
+
+        Map<Post, Map<Grade, Integer>> maxEchelonsPerPost = Map.of(
+                Post.PA, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 4, Grade.gradeD, 4),
+                Post.PH, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 5),
+                Post.PES, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 4, Grade.gradeD, 5)
+        );
+
+        Grade currentGrade = employe.getGrade();
+        Echlon currentEchlon = employe.getEchlon();
+        Post currentPost = employe.getPost();
+
+        while (echelonGap > 0) {
+            int maxEchelons = maxEchelonsPerPost.get(currentPost).get(currentGrade);
+            int remainingEchelons = maxEchelons - currentEchlon.ordinal() - 1;
+
+            if (echelonGap > remainingEchelons) {
+                echelonGap -= remainingEchelons + 1;
+                currentEchlon = Echlon.values()[0];
+                if (currentGrade.ordinal() + 1 < Grade.values().length) {
+                    currentGrade = Grade.values()[currentGrade.ordinal() + 1];
+                } else {
+                    break; // No more grades to promote to
+                }
+            } else {
+                currentEchlon = Echlon.values()[currentEchlon.ordinal() + echelonGap];
+                echelonGap = 0;
+            }
+        }
+
+        Date proposedDateEffectEchelon = new Date(employe.getDateEffectEchlon().getTime() + (long) (yearGap % 2) * 2 * 365 * 24 * 60 * 60 * 1000);
+
+        return EmployeSituationDto.builder()
+                .doti(employe.getDoti())
+                .nom(employe.getNom())
+                .prenom(employe.getPrenom())
+                .post(currentPost)
+                .dateEffectPost(employe.getDateEffectPost())
+                .grade(currentGrade)
+                .dateEffectGrade(employe.getDateEffectGrade())
+                .echlon(currentEchlon)
+                .dateEffectEchlon(employe.getDateEffectEchlon())
+                .ProposedEchlon(
+                        calculateProposedEchelon(currentEchlon, currentGrade, currentPost, employe.getDateEffectGrade())
+                )
+                .ProposedDateEffectEchelon(
+                        new Date(proposedDateEffectEchelon.getTime() + 2L * 365 * 24 * 60 * 60 * 1000)
+                )
+                .isEligibleForNextPost(
+                        isEligibleForNextPostByYear(employe, year)
+                )
+                .build();
+    }
+    public static boolean isEligibleForNextPostByYear(Employe employe, int year) {
+        int yearGap = year - LocalDate.now().getYear();
+        Post currentPost = employe.getPost();
+
+        if (currentPost == Post.PA) {
+            // Must spend at least 4 years in PA
+            return yearGap >= 4;
+        } else if (currentPost == Post.PH) {
+            // Must spend at least 6 years in PH
+            return yearGap >= 6;
+        }
+        return false; // PES is the final post, no further transition
+    }
+    private static Echlon calculateProposedEchelon(Echlon echlon, Grade grade, Post post, Date dateEffectGrade) {
+//        Echlon echlon = employe.getEchlon();
+//        Date dateEffectGrade = employe.getDateEffectGrade();
         switch (echlon) {
             case echlonA:
                 return echlonB;
@@ -129,8 +223,8 @@ public class EmployeServiceImpl implements EmployeService {
             case echlonC:
                 return echlonD;
             case echlonD:
-                return ((employe.getPost() == Post.PH  && employe.getGrade()==gradeC)
-                        || (employe.getPost() == Post.PES && employe.getGrade()==gradeD))
+                return ((post == Post.PH  && grade==gradeC)
+                        || (post== Post.PES && grade==gradeD))
                         ? echlonE : echlonD;
             default:
                 return echlon;

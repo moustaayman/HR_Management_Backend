@@ -19,6 +19,7 @@ public class EmployeSituationDto {
     Date dateEffectEchlon;
     Date ProposedDateEffectEchelon;
     Echlon ProposedEchlon;
+    Boolean isEligibleForNextPost;
 
 
 }
