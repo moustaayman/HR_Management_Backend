@@ -15,17 +15,17 @@ import java.util.Date;
 public class GetEmployeSituationTest {
 
     @Test
-    public void testConvertToSituationDtoByYear() {
-        // Given
+        public void testConvertToSituationDtoByYear() {
+            // Given
         Employe employe = new Employe();
         employe.setDoti(12345L);
         employe.setNom("Doe");
         employe.setPrenom("John");
-        employe.setPost(Post.PH);
+        employe.setPost(Post.PA);
         employe.setDateEffectPost(new Date());
-        employe.setGrade(Grade.gradeD);
+        employe.setGrade(Grade.gradeA);
         employe.setDateEffectGrade(new Date());
-        employe.setEchlon(Echlon.echlonC);
+        employe.setEchlon(Echlon.echlonA);
         employe.setDateEffectEchlon(new Date());
 
         int year = 2032;

@@ -145,7 +145,7 @@ public class EmployeServiceImpl implements EmployeService {
         return false; // PES is the final post, no further transition
     }
     public static EmployeSituationDto convertToSituationDtoByYear(Employe employe, int year) {
-        int yearGap = year - LocalDate.now().getYear();
+        int yearGap = year - employe.getDateEffectPost().getYear();
         int echelonGap = yearGap / 2;
 
         Map<Post, Map<Grade, Integer>> maxEchelonsPerPost = Map.of(
@@ -176,7 +176,11 @@ public class EmployeServiceImpl implements EmployeService {
             }
         }
 
-        Date proposedDateEffectEchelon = new Date(employe.getDateEffectEchlon().getTime() + (long) (yearGap % 2) * 2 * 365 * 24 * 60 * 60 * 1000);
+        int proposedYear = year + 2;
+
+        Date proposedDateEffectEchelon = new Date(proposedYear - 1900, 0, 1);
+        Date dateEffectEchelon = new Date(year - 1900, 0, 1);
+        Echlon proposedEchlon =calculateProposedEchelon(currentEchlon, currentGrade, currentPost, employe.getDateEffectGrade());
 
         return EmployeSituationDto.builder()
                 .doti(employe.getDoti())
@@ -185,14 +189,14 @@ public class EmployeServiceImpl implements EmployeService {
                 .post(currentPost)
                 .dateEffectPost(employe.getDateEffectPost())
                 .grade(currentGrade)
-                .dateEffectGrade(employe.getDateEffectGrade())
+                .dateEffectGrade(employe.getGrade() == currentGrade ? employe.getDateEffectGrade() : new Date(year - 1900, 0, 1))
                 .echlon(currentEchlon)
-                .dateEffectEchlon(employe.getDateEffectEchlon())
+                .dateEffectEchlon(dateEffectEchelon)
                 .ProposedEchlon(
-                        calculateProposedEchelon(currentEchlon, currentGrade, currentPost, employe.getDateEffectGrade())
+                       proposedEchlon
                 )
                 .ProposedDateEffectEchelon(
-                        new Date(proposedDateEffectEchelon.getTime() + 2L * 365 * 24 * 60 * 60 * 1000)
+                        proposedDateEffectEchelon
                 )
                 .isEligibleForNextPost(
                         isEligibleForNextPostByYear(employe, year)
