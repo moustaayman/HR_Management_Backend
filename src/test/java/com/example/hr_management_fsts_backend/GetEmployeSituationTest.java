@@ -21,11 +21,11 @@ public class GetEmployeSituationTest {
         employe.setDoti(12345L);
         employe.setNom("Doe");
         employe.setPrenom("John");
-        employe.setPost(Post.PA);
+        employe.setPost(Post.PH);
         employe.setDateEffectPost(new Date());
-        employe.setGrade(Grade.gradeA);
+        employe.setGrade(Grade.gradeD);
         employe.setDateEffectGrade(new Date());
-        employe.setEchlon(Echlon.echlonA);
+        employe.setEchlon(Echlon.echlonC);
         employe.setDateEffectEchlon(new Date());
 
         int year = 2032;
@@ -40,9 +40,9 @@ public class GetEmployeSituationTest {
         assertEquals("Doe", result.getNom());
         assertEquals("John", result.getPrenom());
         assertEquals(Post.PA, result.getPost());
-        assertEquals(Grade.gradeB, result.getGrade());
-        assertEquals(Echlon.echlonA, result.getEchlon());
-        assertEquals(Echlon.echlonB, result.getProposedEchlon());
+        assertEquals(Grade.gradeA, result.getGrade());
+        assertEquals(Echlon.echlonC, result.getEchlon());
+        assertEquals(Echlon.echlonD, result.getProposedEchlon());
         assertEquals(true, result.getIsEligibleForNextPost());
         // Add more assertions as needed
     }

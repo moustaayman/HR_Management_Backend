@@ -200,7 +200,9 @@ public class EmployeServiceImpl implements EmployeService {
                 .build();
     }
     public static boolean isEligibleForNextPostByYear(Employe employe, int year) {
-        int yearGap = year - LocalDate.now().getYear();
+//        int yearGap = year - LocalDate.now().getYear();
+        int yearGap = year - employe.getDateEffectPost().getYear();
+
         Post currentPost = employe.getPost();
 
         if (currentPost == Post.PA) {
