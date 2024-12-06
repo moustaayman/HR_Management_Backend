@@ -14,6 +14,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -133,8 +134,9 @@ public class EmployeServiceImpl implements EmployeService {
     public boolean isEligibleForNextPost(Employe employe) {
         LocalDate currentDate = LocalDate.now();
         Post currentPost = employe.getPost();
-        LocalDate dateEffectPost = LocalDate.of(employe.getDateEffectPost().getYear(), 1, 1);
-        int yearGap = currentDate.getYear() - dateEffectPost.getYear();
+//        to update
+        int yearGap = currentDate.getYear() -  employe.getDateEffectPost().toInstant().atZone(ZoneId.systemDefault()).getYear();
+        System.out.println(yearGap);
         if (currentPost == Post.PA) {
             // Must spend at least 4 years in PA
             return yearGap >= 4;
@@ -145,9 +147,9 @@ public class EmployeServiceImpl implements EmployeService {
         return false; // PES is the final post, no further transition
     }
     public static EmployeSituationDto convertToSituationDtoByYear(Employe employe, int year) {
-        int yearGap = year - employe.getDateEffectPost().getYear();
+        int yearGap = year - employe.getDateEffectPost().toInstant().atZone(ZoneId.systemDefault()).getYear();
         int echelonGap = yearGap / 2;
-
+        System.out.println(employe.getPrenom());
         Map<Post, Map<Grade, Integer>> maxEchelonsPerPost = Map.of(
                 Post.PA, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 4, Grade.gradeD, 4),
                 Post.PH, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 5),
@@ -159,13 +161,14 @@ public class EmployeServiceImpl implements EmployeService {
         Post currentPost = employe.getPost();
 
         while (echelonGap > 0) {
+            System.out.println("post : "+ currentPost + " grade : "+ currentGrade);
             int maxEchelons = maxEchelonsPerPost.get(currentPost).get(currentGrade);
             int remainingEchelons = maxEchelons - currentEchlon.ordinal() - 1;
 
             if (echelonGap > remainingEchelons) {
                 echelonGap -= remainingEchelons + 1;
                 currentEchlon = Echlon.values()[0];
-                if (currentGrade.ordinal() + 1 < Grade.values().length) {
+                if (currentGrade.ordinal() + 1 < maxEchelonsPerPost.get(currentPost).size()) {
                     currentGrade = Grade.values()[currentGrade.ordinal() + 1];
                 } else {
                     break; // No more grades to promote to
@@ -205,7 +208,7 @@ public class EmployeServiceImpl implements EmployeService {
     }
     public static boolean isEligibleForNextPostByYear(Employe employe, int year) {
 //        int yearGap = year - LocalDate.now().getYear();
-        int yearGap = year - employe.getDateEffectPost().getYear();
+        int yearGap = year - employe.getDateEffectPost().toInstant().atZone(ZoneId.systemDefault()).getYear();
 
         Post currentPost = employe.getPost();
 
