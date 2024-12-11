@@ -161,7 +161,6 @@ public class EmployeServiceImpl implements EmployeService {
         Post currentPost = employe.getPost();
 
         while (echelonGap > 0) {
-            System.out.println("post : "+ currentPost + " grade : "+ currentGrade);
             int maxEchelons = maxEchelonsPerPost.get(currentPost).get(currentGrade);
             int remainingEchelons = maxEchelons - currentEchlon.ordinal() - 1;
 
@@ -179,24 +178,23 @@ public class EmployeServiceImpl implements EmployeService {
             }
         }
 
-        int proposedYear = year + 2;
 
-        Date proposedDateEffectEchelon = new Date(proposedYear - 1900, 0, 1);
+        Date proposedDateEffectEchelon = new Date(year - 1900, 0, 1);
         Date dateEffectEchelon = new Date(year - 1900, 0, 1);
-        Echlon proposedEchlon =calculateProposedEchelon(currentEchlon, currentGrade, currentPost, employe.getDateEffectGrade());
+//        Echlon proposedEchlon =calculateProposedEchelon(currentEchlon, currentGrade, currentPost, employe.getDateEffectGrade());
 
         return EmployeSituationDto.builder()
                 .doti(employe.getDoti())
                 .nom(employe.getNom())
                 .prenom(employe.getPrenom())
-                .post(currentPost)
+                .post(employe.getPost())
                 .dateEffectPost(employe.getDateEffectPost())
-                .grade(currentGrade)
+                .grade(employe.getGrade())
                 .dateEffectGrade(employe.getGrade() == currentGrade ? employe.getDateEffectGrade() : new Date(year - 1900, 0, 1))
-                .echlon(currentEchlon)
-                .dateEffectEchlon(dateEffectEchelon)
+                .echlon(employe.getEchlon())
+                .dateEffectEchlon(employe.getDateEffectEchlon())
                 .ProposedEchlon(
-                       proposedEchlon
+                        currentEchlon
                 )
                 .ProposedDateEffectEchelon(
                         proposedDateEffectEchelon
@@ -204,6 +202,7 @@ public class EmployeServiceImpl implements EmployeService {
                 .isEligibleForNextPost(
                         isEligibleForNextPostByYear(employe, year)
                 )
+                .ProposedGrade(currentGrade)
                 .build();
     }
     public static boolean isEligibleForNextPostByYear(Employe employe, int year) {

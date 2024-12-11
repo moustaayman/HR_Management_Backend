@@ -28,7 +28,7 @@ public class GetEmployeSituationTest {
         employe.setEchlon(Echlon.echlonA);
         employe.setDateEffectEchlon(new Date());
 
-        int year = 2032;
+        int year = 2024;
 
         // When
         EmployeSituationDto result = EmployeServiceImpl.convertToSituationDtoByYear(employe, year);

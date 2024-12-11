@@ -20,6 +20,7 @@ public class EmployeSituationDto {
     Date ProposedDateEffectEchelon;
     Echlon ProposedEchlon;
     Boolean isEligibleForNextPost;
+    Grade ProposedGrade;
 
 
 }
