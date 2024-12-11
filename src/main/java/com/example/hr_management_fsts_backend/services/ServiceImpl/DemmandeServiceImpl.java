@@ -162,15 +162,12 @@ public class DemmandeServiceImpl implements DemmandeService {
                 .dateEffect(dateActuelle)
                 .build();
 
-        // Update echelon or grade
-        if (currentEchelon.ordinal() + 1 < maxEchelonForGrade) {
-            professeur.setEchlon(Echlon.values()[currentEchelon.ordinal() + 1]);
+        // Update echelon
+        if (currentEchelon.ordinal() + 1 >= maxEchelonForGrade) {
+            //do nothing if the professor has reached the max echelon for his grade
+            return null;
         } else {
-            int nextGradeIndex = Arrays.asList(Grade.values()).indexOf(currentGrade) + 1;
-            if (nextGradeIndex < Grade.values().length) {
-                professeur.setGrade(Grade.values()[nextGradeIndex]);
-                professeur.setEchlon(Echlon.echlonA);
-            }
+            professeur.setEchlon(Echlon.values()[currentEchelon.ordinal() + 1]);
         }
 
         professeur.setDateEffectEchlon(dateActuelle);
