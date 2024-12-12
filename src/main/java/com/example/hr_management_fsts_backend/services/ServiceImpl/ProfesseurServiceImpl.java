@@ -123,4 +123,8 @@ public class ProfesseurServiceImpl implements ProfesseurService {
                 professeur.getHistoriquePassageCollection() // Vous pouvez également filtrer cette collection si nécessaire
         );
     }
+    @Override
+    public void saveAll(List<Professeur> professeurs) {
+        professeurRepository.saveAll(professeurs);
+    }
 }

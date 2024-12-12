@@ -3,8 +3,14 @@ package com.example.hr_management_fsts_backend.controllers;
 import com.example.hr_management_fsts_backend.DTOs.ProfesseurFullDto;
 import com.example.hr_management_fsts_backend.entities.Employe;
 import com.example.hr_management_fsts_backend.entities.Professeur;
+import com.example.hr_management_fsts_backend.enums.Echlon;
+import com.example.hr_management_fsts_backend.enums.Grade;
 import com.example.hr_management_fsts_backend.services.ProfesseurService;
 import lombok.AllArgsConstructor;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +19,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -50,15 +59,49 @@ public class ProfesseurController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/export")
+    @PostMapping("/import")
     @PreAuthorize("hasAuthority('SCOPE_ROLE_RH')")
-    public ResponseEntity<byte[]> exportTable() throws IOException {
-        byte[] excelBytes = professeurService.exportProfesseurs();
+    public ResponseEntity<String> exportTable(@RequestParam("file") MultipartFile file) throws IOException {
+        try (InputStream inputStream = file.getInputStream(); Workbook workbook = new XSSFWorkbook(inputStream)) {
+            Sheet sheet = workbook.getSheetAt(0);
+            List<Professeur> professeurs = new ArrayList<>();
+            List<String> errors = new ArrayList<>();
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.add("Content-Disposition", "attachment; filename=professeurs.xlsx");
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
-        return new ResponseEntity<>(excelBytes, headers, HttpStatus.OK);
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) { // Start at row 1 to skip headers
+                Row row = sheet.getRow(i);
+                try {
+                    Professeur professeur = new Professeur();
+                    professeur.setNom(row.getCell(1).getStringCellValue()); // Nom & Prénom
+                    professeur.setPrenom(row.getCell(2).getStringCellValue()); // الاســـــــــــــــــــم الكـــــــــــــــــــامل
+                    professeur.setGrade(Grade.valueOf(row.getCell(3).getStringCellValue())); // Grade
+                    professeur.setCin(row.getCell(4).getStringCellValue()); // CIN
+                    professeur.setDoti((long) row.getCell(5).getNumericCellValue() ); // DOTI
+                    professeur.setDateRecrutement(dateFormat.parse(row.getCell(6).getStringCellValue())); // Date de recrutement
+                    professeur.setExerFst(row.getCell(7).getBooleanCellValue()); // Exer à la FST
+                    professeur.setEchlon(Echlon.valueOf(row.getCell(8).getStringCellValue())); // Echelon
+                    professeur.setDateEffectEchlon(dateFormat.parse(row.getCell(9).getStringCellValue())); // Date d'effet
+                    professeur.setDateNaissance(dateFormat.parse(row.getCell(10).getStringCellValue())); // Date de naissance
+                    professeur.setLieuNaissance(row.getCell(11).getStringCellValue()); // Lieu
+                    professeur.setIndice((long) row.getCell(12).getNumericCellValue()); // INDICE
+
+                    professeurs.add(professeur);
+                } catch (Exception e) {
+                    errors.add("Row " + (i + 1) + ": " + e.getMessage());
+                }
+            }
+
+            professeurService.saveAll(professeurs);
+
+            if (!errors.isEmpty()) {
+                return new ResponseEntity<>("Some rows failed validation: \n" + String.join("\n", errors), HttpStatus.BAD_REQUEST);
+            }
+
+            return ResponseEntity.ok("File processed successfully, all professors added to the database.");
+        } catch (Exception e) {
+            return new ResponseEntity<>("Error processing file: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
 }
