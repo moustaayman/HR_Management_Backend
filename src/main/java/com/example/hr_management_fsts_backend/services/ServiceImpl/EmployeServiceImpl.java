@@ -15,10 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.example.hr_management_fsts_backend.enums.Echlon.*;
@@ -103,9 +100,15 @@ public class EmployeServiceImpl implements EmployeService {
     @Override
     public List<EmployeSituationDto> getEmployeSituationsByYear(int year) {
         List<Employe> employes = getAllEmployes();
-        return employes.stream()
-                .map(employe -> convertToSituationDtoByYear(employe, year))
-                .collect(Collectors.toList());
+        List<EmployeSituationDto> employeSituationDtos = new ArrayList<>();
+        for(Employe employe : employes) {
+            System.out.println(employe.getPost());
+            employeSituationDtos.add(convertToSituationDtoByYear(employe, year));
+        }
+        return employeSituationDtos;
+/*        return employes.stream()
+                .map(employe -> )
+                .collect(Collectors.toList());*/
     }
 
     public EmployeSituationDto convertToSituationDto(Employe employe) {
@@ -129,6 +132,9 @@ public class EmployeServiceImpl implements EmployeService {
                 .isEligibleForNextPost(
                         isEligibleForNextPost(employe)
                 )
+                .ProposedGrade(
+                        employe.getGrade()
+                )
                 .build();
     }
     public boolean isEligibleForNextPost(Employe employe) {
@@ -136,7 +142,6 @@ public class EmployeServiceImpl implements EmployeService {
         Post currentPost = employe.getPost();
 //        to update
         int yearGap = currentDate.getYear() -  employe.getDateEffectPost().toInstant().atZone(ZoneId.systemDefault()).getYear();
-        System.out.println(yearGap);
         if (currentPost == Post.PA) {
             // Must spend at least 4 years in PA
             return yearGap >= 4;
@@ -149,7 +154,6 @@ public class EmployeServiceImpl implements EmployeService {
     public static EmployeSituationDto convertToSituationDtoByYear(Employe employe, int year) {
         int yearGap = year - employe.getDateEffectPost().toInstant().atZone(ZoneId.systemDefault()).getYear();
         int echelonGap = yearGap / 2;
-        System.out.println(employe.getPrenom());
         Map<Post, Map<Grade, Integer>> maxEchelonsPerPost = Map.of(
                 Post.PA, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 4, Grade.gradeD, 4),
                 Post.PH, Map.of(Grade.gradeA, 4, Grade.gradeB, 4, Grade.gradeC, 5),
@@ -159,7 +163,6 @@ public class EmployeServiceImpl implements EmployeService {
         Grade currentGrade = employe.getGrade();
         Echlon currentEchlon = employe.getEchlon();
         Post currentPost = employe.getPost();
-
         while (echelonGap > 0) {
             int maxEchelons = maxEchelonsPerPost.get(currentPost).get(currentGrade);
             int remainingEchelons = maxEchelons - currentEchlon.ordinal() - 1;
@@ -167,11 +170,11 @@ public class EmployeServiceImpl implements EmployeService {
             if (echelonGap > remainingEchelons) {
                 echelonGap -= remainingEchelons + 1;
                 currentEchlon = Echlon.values()[0];
-                if (currentGrade.ordinal() + 1 < maxEchelonsPerPost.get(currentPost).size()) {
-                    currentGrade = Grade.values()[currentGrade.ordinal() + 1];
-                } else {
-                    break; // No more grades to promote to
-                }
+                    if (currentGrade.ordinal()  + 1 < maxEchelonsPerPost.get(currentPost).size()) {
+                        currentGrade = Grade.values()[currentGrade.ordinal() + 1];
+                    } else {
+                        break; // No more grades to promote to
+                    }
             } else {
                 currentEchlon = Echlon.values()[currentEchlon.ordinal() + echelonGap];
                 echelonGap = 0;

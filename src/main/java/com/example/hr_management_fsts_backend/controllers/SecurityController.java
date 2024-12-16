@@ -57,8 +57,8 @@ public class SecurityController {
         Instant instant = Instant.now();
         String scope = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.joining(" "));
 
-        String accessToken = generateToken(userLoginRequest.email(), user.getDoti().toString(), scope, instant, 60); // 60 minutes validity
-        String refreshToken = generateRefreshToken(userLoginRequest.email(), 30); // 30 days validity
+        String accessToken = generateToken(userLoginRequest.email(), user.getDoti().toString(), scope, instant, 60);
+        String refreshToken = generateRefreshToken(userLoginRequest.email(), 30);
 
         userService.saveRefreshToken(user.getEmail(), refreshToken);
 
@@ -76,7 +76,7 @@ public class SecurityController {
 
             Instant now = Instant.now();
             String scope = user.getRole().toString();
-            String accessToken = generateToken(email, user.getDoti().toString(), scope, now, 60); // 60 minutes validity
+            String accessToken = generateToken(email, user.getDoti().toString(), scope, now, 60);
 
             return ResponseEntity.ok(Map.of("accessToken", accessToken));
         } catch (JwtException e) {

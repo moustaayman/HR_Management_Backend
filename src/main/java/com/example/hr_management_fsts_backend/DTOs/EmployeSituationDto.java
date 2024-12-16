@@ -21,6 +21,4 @@ public class EmployeSituationDto {
     Echlon ProposedEchlon;
     Boolean isEligibleForNextPost;
     Grade ProposedGrade;
-
-
 }

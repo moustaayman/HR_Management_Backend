@@ -296,9 +296,9 @@ public class DemmandeServiceImpl implements DemmandeService {
         demmande.setStatus(Status.ACCEPTE);
         demmande.setDateReponse(new Date());
 
-        if(demmande.getTypeDemmande() == TypeDemmande.updateGrade)
+        if(demmande.getTypeDemmande() == TypeDemmande.updatePost)
             this.updatePostProfesseur(demmande.getEmploye().getDoti());
-        else if(demmande.getTypeDemmande() == TypeDemmande.updatePost)
+        else if(demmande.getTypeDemmande() == TypeDemmande.updateGrade)
             this.updateGradeProfesseur(demmande.getEmploye().getDoti());
         else{
             Optional<Professeur> professeurOptional = professeurRepository.findById(demmande.getEmploye().getDoti());
