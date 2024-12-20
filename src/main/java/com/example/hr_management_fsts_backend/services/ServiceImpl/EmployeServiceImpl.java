@@ -170,11 +170,13 @@ public class EmployeServiceImpl implements EmployeService {
             if (echelonGap > remainingEchelons) {
                 echelonGap -= remainingEchelons + 1;
                 currentEchlon = Echlon.values()[0];
-                    if (currentGrade.ordinal()  + 1 < maxEchelonsPerPost.get(currentPost).size()) {
-                        currentGrade = Grade.values()[currentGrade.ordinal() + 1];
-                    } else {
-                        break; // No more grades to promote to
-                    }
+                if (currentGrade.ordinal() + 1 < maxEchelonsPerPost.get(currentPost).size()) {
+                    currentGrade = Grade.values()[currentGrade.ordinal() + 1];
+                } else {
+                    // No more grades to promote to, keep the current grade and echelon
+                    currentEchlon = Echlon.values()[maxEchelons - 1];
+                    break;
+                }
             } else {
                 currentEchlon = Echlon.values()[currentEchlon.ordinal() + echelonGap];
                 echelonGap = 0;

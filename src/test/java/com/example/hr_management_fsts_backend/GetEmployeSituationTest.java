@@ -21,14 +21,14 @@ public class GetEmployeSituationTest {
         employe.setDoti(12345L);
         employe.setNom("Doe");
         employe.setPrenom("John");
-        employe.setPost(Post.PA);
+        employe.setPost(Post.PES);
         employe.setDateEffectPost(new Date());
-        employe.setGrade(Grade.gradeA);
+        employe.setGrade(Grade.gradeD);
         employe.setDateEffectGrade(new Date());
-        employe.setEchlon(Echlon.echlonA);
+        employe.setEchlon(Echlon.echlonE);
         employe.setDateEffectEchlon(new Date());
 
-        int year = 2024;
+        int year = 2026;
 
         // When
         EmployeSituationDto result = EmployeServiceImpl.convertToSituationDtoByYear(employe, year);
